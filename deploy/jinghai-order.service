@@ -1,0 +1,21 @@
+[Unit]
+Description=Jinghai Studio Controller Configurator & Order Service
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/jinghai-studio
+ExecStart=/usr/local/bin/node --disable-warning=ExperimentalWarning server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+Environment=PORT=8090
+Environment=HOST=127.0.0.1
+Environment=TZ=Asia/Shanghai
+Environment=PUBLIC_BASE_PATH=/order
+Environment=DB_PATH=/var/lib/jinghai-studio/studio.db
+# 数据目录由 systemd 自动创建：/var/lib/jinghai-studio
+StateDirectory=jinghai-studio
+
+[Install]
+WantedBy=multi-user.target

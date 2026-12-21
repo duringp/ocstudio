@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>海洋手柄工坊 · 定制手柄在线选配</title>
+  <link rel="stylesheet" href="./css/style.css?v=20261220-v2m" />
+</head>
+<body>
+  <div class="watermark-bg" id="watermarks" aria-hidden="true"></div>
+
+  <!-- 滚动后浮现的 iOS 26 液态玻璃胶囊快捷导航（含各板块实时差价） -->
+  <nav class="floating-nav" id="floating-nav" aria-label="选配分类快速跳转">
+    <div class="float-nav-track" id="float-nav-track">
+      <div class="float-nav-lens" id="float-nav-lens" aria-hidden="true"></div>
+    </div>
+    <button type="button" class="fnav-top-btn" id="btn-float-top" title="回到顶部" aria-label="回到顶部">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </button>
+  </nav>
+
+  <div class="app-wrap">
+    <!-- 顶部品牌栏 -->
+    <header class="brand-bar">
+      <div class="brand-left">
+        <img class="brand-logo" src="./assets/logo.png?v=20261214-1" alt="海洋手柄工坊 Logo" />
+        <div>
+          <div class="brand-title">
+            海洋手柄工坊
+            <span class="brand-badge" id="brand-mode-badge">在线选配</span>
+          </div>
+          <div class="brand-sub" id="brand-sub-text">oceanic controller studio · 选择服务板块，实时算价，一键生成标准配置单</div>
+        </div>
+      </div>
+      <div class="brand-actions">
+        <button type="button" class="btn-ghost btn-back-l1" id="btn-back-l1" hidden>← 返回服务选择</button>
+        <button type="button" class="btn-ghost my-orders-btn" id="btn-my-orders">
+          我的订单<span class="count-dot" id="my-orders-count" hidden>0</span>
+        </button>
+        <button type="button" class="btn-ghost" id="btn-reset" hidden>重置选配</button>
+      </div>
+    </header>
+
+    <!-- ==================== L1 独立首屏：一级服务类型入口 ==================== -->
+    <section class="l1-home" id="view-l1-home" aria-label="服务类型入口">
+      <div class="l1-hero">
+        <div class="l1-hero-eyebrow">OCEANIC CONTROLLER STUDIO · 自助定制中心</div>
+        <h1 class="l1-hero-title">请选择您需要的手柄服务</h1>
+        <p class="l1-hero-sub">点击下方服务板块进入专属在线选配单，实时核验差价与实拍图/B 站视频，生成专属配置码秒速出单。</p>
+      </div>
+
+      <div class="l1-grid" id="l1-service-grid"></div>
+
+      <footer class="l1-foot-card">
+        <span>提示：已提交的订单可在右上角「我的订单」随时查看进度、修改或取消（每人同时最多保留 3 笔进行中订单）。</span>
+        <span id="studio-copyright-home" style="font-size:11px;color:#9eb1c4;user-select:none;cursor:default;">© 2026 海洋手柄工坊</span>
+      </footer>
+    </section>
+
+    <!-- ==================== L2 ~ L4 动态选配视图 ==================== -->
+    <div id="view-configurator" hidden>
+      <!-- 修改订单模式横幅 -->
+      <div class="edit-banner" id="edit-banner" hidden>
+        <div class="edit-banner-main">
+          <span class="edit-banner-icon" aria-hidden="true">✏️</span>
+          <div>
+            <div class="edit-banner-title">正在修改订单 <b id="edit-banner-code">JH-</b><span class="edit-ver" id="edit-banner-ver">第 1 版</span></div>
+            <div class="edit-banner-sub">直接在下方调整配置与信息，点底部「保存修改」后生效 · 单号保持不变，工坊会收到修改提醒</div>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" id="btn-edit-discard">放弃修改</button>
+      </div>
+
+      <!-- 主选配白板（100% 目录驱动） -->
+      <main class="board">
+        <div class="board-head">
+          <div class="head-cell left">
+            <div>
+              <div class="head-title" id="board-base-title">基础套餐（2+2）</div>
+              <div class="head-sub" id="board-base-desc">两小肩 + 两背键 · 整机全包标配</div>
+            </div>
+            <div class="hero-price">
+              <span class="lbl">一口价</span>
+              <span class="val" id="board-base-price">¥650</span>
+            </div>
+          </div>
+          <div class="head-cell right">
+            <div>
+              <div class="head-title">对应加配方案</div>
+              <div class="head-sub">同虚线框单选（功能键 / 配件可多选）· 按需叠加差价</div>
+            </div>
+            <span class="head-right-tag">点击勾选 / 再次点击取消</span>
+          </div>
+        </div>
+
+        <!-- L2 上方预览框（标配/加配状态 + L3 标题高亮 + 板块差价） -->
+        <nav class="quick-nav-deck" id="quick-nav-deck" aria-label="选配分类汇总与直达">
+          <div class="quick-nav-head">
+            <div class="quick-nav-title-wrap">
+              <span class="quick-nav-title">选配分类总览</span>
+              <span class="quick-nav-sub">点击任一模块直达 · 实时高亮加配部位与差价</span>
+            </div>
+            <span class="quick-nav-summary-pill" id="quick-nav-summary">默认基础标配</span>
+          </div>
+          <div class="quick-nav-grid" id="quick-nav-grid"></div>
+        </nav>
+
+        <!-- 动态渲染 L2 -> L3 -> L4 区块容器 -->
+        <div id="catalog-sections-root"></div>
+
+        <!-- 客户昵称与备注 -->
+        <section class="customer-section">
+          <div class="cat-title-wrap">
+            <span class="sec-bar"></span>
+            <h2 class="sec-name">客户信息与备注</h2>
+          </div>
+          <div class="form-grid with-contact">
+            <div>
+              <label class="field-label" for="input-customer-name">您的昵称 / 闲鱼号 / 微信名</label>
+              <input type="text" id="input-customer-name" class="text-input" maxlength="40" placeholder="方便工坊快速核对您的配置单" />
+            </div>
+            <div>
+              <label class="field-label" for="input-contact">联系方式（微信号 / 手机号，选填）</label>
+              <input type="text" id="input-contact" class="text-input" maxlength="60" autocomplete="tel" placeholder="改单或备料时工坊可及时联系您核对" />
+            </div>
+            <div class="span-all">
+              <label class="field-label" for="input-remark">特殊备注（选填）</label>
+              <input type="text" id="input-remark" class="text-input" maxlength="200" placeholder="如有自备件寄装、减配或其他个性化需求请在此说明" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 底部价格说明 -->
+        <footer class="board-foot">
+          <div>* <b>套餐与加配计价</b>：<span id="foot-base-name">基础套餐（2+2）</span> ¥<span id="foot-base-price">650</span> 含全套标配及组装手工费；<b>整机总价 = ¥<span id="foot-base-price-2">650</span> + 所选加配差价</b>（标「/只」项按单边计，双边 ×2）。</div>
+          <div>* <b>自购与下单说明</b>：标注「自购」项目支持自备配件寄装（免收配件差价）；每位顾客全站同时最多保留 <b>3 笔</b>进行中订单（已收货或已取消不计入上限）。</div>
+          <div id="studio-copyright" style="margin-top:8px;padding-top:8px;border-top:1px dashed #d9e6f3;font-size:11px;color:#9eb1c4;text-align:center;user-select:none;cursor:default;">© 2026 海洋手柄工坊</div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- 底部悬浮总价与提交栏（仅在选配页展示） -->
+  <div class="sticky-bar" id="sticky-bar" hidden>
+    <div class="edit-strip" id="edit-strip" hidden>
+      <span>✏️ 修改 <b id="edit-strip-code">JH-</b> · 原价 <b id="edit-strip-old">¥0</b> → 现价 <b id="edit-strip-new">¥0</b> <span class="edit-strip-delta" id="edit-strip-delta"></span></span>
+    </div>
+    <div class="sticky-inner">
+      <div class="price-summary">
+        <div class="total-box">
+          <span class="total-lbl">预估总价</span>
+          <span class="total-num" id="sticky-total">¥650</span>
+        </div>
+        <span class="breakdown-pill" id="sticky-breakdown">基础 ¥650 + 加配 ¥0（已选 0 项）</span>
+      </div>
+      <div class="sticky-actions">
+        <button type="button" class="btn-primary" id="btn-generate">生成配置单 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 配置单生成弹窗 -->
+  <div class="modal-backdrop" id="result-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="modal-title">✅ 配置单已生成（已同步至海洋手柄工坊）</div>
+        <button type="button" class="modal-close" id="btn-close-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="code-banner">
+          <div>
+            <div style="font-size:11.5px;color:var(--text-sec);">专属配置码（发给客服即可秒速出单）</div>
+            <div class="code-val" id="modal-code">JH-20261220-001</div>
+            <div class="code-ver" id="modal-ver" hidden></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11.5px;color:var(--text-sec);" id="modal-price-lbl">预估总价</div>
+            <div style="font-size:22px;font-weight:900;color:var(--ocean-primary);" id="modal-price">¥650</div>
+          </div>
+        </div>
+        <div class="order-progress" id="modal-progress"></div>
+        <div class="order-notice" id="modal-notice" hidden></div>
+        <div class="access-card" id="modal-access" hidden>
+          <div class="access-row">
+            <div>
+              <div class="access-lbl">查询码（请截图或记下）</div>
+              <div class="access-pin" id="modal-pin">000000</div>
+            </div>
+            <div class="access-actions">
+              <button type="button" class="btn-secondary compact-btn" id="btn-copy-pin">复制查询码</button>
+              <button type="button" class="btn-secondary compact-btn" id="btn-copy-link">复制私密链接</button>
+            </div>
+          </div>
+          <div class="access-hint">已自动保存到右上角「我的订单」。换手机 / 换浏览器时，凭「配置码 + 查询码」即可找回；私密链接请勿转发给他人。</div>
+        </div>
+        <textarea class="config-preview" id="modal-text" readonly></textarea>
+        <div id="modal-img-wrap" style="display:none;flex-direction:column;gap:8px;padding-top:4px;">
+          <div style="font-size:12px;font-weight:700;color:var(--ocean-primary);text-align:center;background:#eaf5fe;padding:6px 10px;border-radius:8px;">
+            📱 手机微信/闲鱼请直接【长按下方图片】保存或转发客服
+          </div>
+          <img id="modal-img-preview" alt="配置单长图预览" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--line-border);display:block;" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost danger-text" id="btn-modal-cancel" hidden>取消订单</button>
+        <button type="button" class="btn-secondary" id="btn-modal-edit" hidden>修改配置</button>
+        <button type="button" class="btn-secondary" id="btn-save-img">生成 / 保存配置图</button>
+        <button type="button" class="btn-primary" id="btn-copy-text">一键复制配置文字</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 实拍详情图片预览弹窗（支持顺带跳转 B 站实拍视频） -->
+  <div class="modal-backdrop" id="media-modal">
+    <div class="modal-card media-modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="media-modal-title">实拍详情图</div>
+        <button type="button" class="modal-close" id="btn-close-media">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="media-stage">
+          <img id="media-modal-img" alt="实拍详情图" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a class="btn-bili-cta" id="btn-media-video" href="#" target="_blank" rel="noopener noreferrer" hidden>去 B 站看实拍视频 →</a>
+        <a class="btn-secondary" id="btn-media-raw" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">新窗口打开原图</a>
+        <button type="button" class="btn-primary" id="btn-close-media-ok">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 我的订单 -->
+  <div class="modal-backdrop" id="orders-modal">
+    <div class="modal-card orders-modal-card">
+      <div class="modal-head">
+        <div class="modal-title">我的订单</div>
+        <button type="button" class="modal-close" id="btn-close-orders">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="my-orders-list" id="my-orders-list"></div>
+        <div class="lookup-card">
+          <div class="lookup-title">找回订单 <span>换了手机 / 浏览器？凭配置码 + 查询码找回</span></div>
+          <div class="lookup-row">
+            <input type="text" class="text-input compact" id="lookup-code" maxlength="20" placeholder="配置码，如 JH-20261220-001" autocapitalize="characters" />
+            <input type="text" class="text-input compact" id="lookup-pin" maxlength="6" inputmode="numeric" placeholder="6 位查询码" />
+            <button type="button" class="btn-primary compact-btn" id="btn-lookup">找回</button>
+          </div>
+        </div>
+        <div class="orders-foot-note">每位顾客同时最多保留 3 笔进行中订单（已收货或已取消自动释放额度）。「待确认」订单可随时修改或取消，工坊锁单后仅可查看进度。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用确认 / 提示弹窗 -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal-card confirm-modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="confirm-title">请确认</div>
+        <button type="button" class="modal-close" id="btn-confirm-x">×</button>
+      </div>
+      <div class="modal-body" id="confirm-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btn-confirm-no">再看看</button>
+        <button type="button" class="btn-primary" id="btn-confirm-yes">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./js/catalog.js?v=20261220-v2m"></script>
+  <script src="./js/catalog-v2.js?v=20261220-v2m"></script>
+  <script>
+    'use strict';
+
+    const API = window.JH_API;
+    const CALC = window.JH_CALC;
+    const V2 = window.JH_V2;
+
+    // 背景水印
+    (() => {
+      const wm = document.getElementById('watermarks');
+      for (let i = 0; i < 80; i++) {
+        const span = document.createElement('span');
+        span.textContent = '海洋手柄工坊';
+        wm.appendChild(span);
+      }
+    })();
+
+    // ==================== 全局运行态（首屏优先消费脱敏 SSR 目录，本机降级亦强制通过 buildPublicCatalog 脱敏） ====================
+    let hasInitialSsrCatalog = Boolean(window.__JH_CATALOG__ && Array.isArray(window.__JH_CATALOG__.services));
+    let catalog = hasInitialSsrCatalog
+      ? V2.hydrateCatalogMutexGroups(window.__JH_CATALOG__, {})
+      : V2.buildPublicCatalog(V2.loadLocalCatalog());
+    if (hasInitialSsrCatalog) delete window.__JH_CATALOG__;
+    let activeServiceId = null; // null = L1 独立首屏入口；非空 = 进入对应 L1 选配页
+    let dynState = null;        // 当前选配的 v2 动态状态
+    let activePriceRevision = '';
+    let editing = null;         // { order, token, pin, before: { state, form, serviceId } }
+    let lastGeneratedOrder = null;
+    let generating = false;
+    let activeSecId = '';
+    let scrollLockUntil = 0;
+    const PRICE_SYNC_PING_KEY = 'jh_prices_sync_ping';
+
+    // key -> { key, title, hasImage, imageUrl, hasVideo, videoUrl }
+    const mediaMap = new Map();
+    const myOrders = new Map();
+    const invalidOrders = new Set();
+    let modalCtx = null;
+    let lastOrdersSig = '';
+
+    // ==================== 通用工具 ====================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function getActiveService() {
+      if (!activeServiceId) return null;
+      return (catalog.services || []).find((s) => s.id === activeServiceId && s.enabled !== false) || null;
+    }
+
+    function getMergedPrices() {
+      return V2.buildMergedPriceMap(catalog, CALC.prices || {});
+    }
+
+    function serviceIconSvg(icon) {
+      if (icon === 'ps5') {
+        return '<svg viewBox="0 0 24 24"><path d="M6.5 8.5h11a3.5 3.5 0 0 1 3.4 2.7l.8 4.2a2.6 2.6 0 0 1-4.5 2.2l-1.9-2.1h-6.6l-1.9 2.1a2.6 2.6 0 0 1-4.5-2.2l.8-4.2A3.5 3.5 0 0 1 6.5 8.5z"/><path d="M8 11.5v2M7 12.5h2"/><circle cx="15.8" cy="11.8" r="0.7" fill="currentColor"/><circle cx="17.2" cy="13.2" r="0.7" fill="currentColor"/></svg>';
+      }
+      if (icon === 'mail_in') {
+        return '<svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M3 8v8l9 4 9-4V8"/><path d="M12 12v8"/></svg>';
+      }
+      if (icon === 'repair') {
+        return '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.6 1.6 0 0 0 2.3 2.3l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.3-2.3 2.3-2.3z"/></svg>';
+      }
+      return '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4"/><circle cx="15.5" cy="11.8" r="0.8" fill="currentColor"/><circle cx="17.5" cy="13.8" r="0.8" fill="currentColor"/></svg>';
+    }
+
+    function sectionIconSvg(icon) {
+      if (icon === 'shell') return '<svg viewBox="0 0 24 24"><path d="M12 3L4 7.5 12 12l8-4.5L12 3z"/><path d="M4 12.5L12 17l8-4.5"/><path d="M4 17l8 4.5 8-4.5"/></svg>';
+      if (icon === 'stick') return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>';
+      if (icon === 'buttons') return '<svg viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="2.2"/><circle cx="12" cy="17.5" r="2.2"/><circle cx="6.5" cy="12" r="2.2"/><circle cx="17.5" cy="12" r="2.2"/></svg>';
+      if (icon === 'triggers') return '<svg viewBox="0 0 24 24"><path d="M5 10.5C5 7.5 7.5 5 11 5h8v5.5a3.5 3.5 0 0 1-3.5 3.5H9.5A4.5 4.5 0 0 1 5 9.5z"/><path d="M9 14v5"/></svg>';
+      if (icon === 'back') return '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="6.5" height="14" rx="2.5"/><rect x="13.5" y="5" width="6.5" height="14" rx="2.5"/></svg>';
+      if (icon === 'accessories') return '<svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+      return '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8M12 8v8"/></svg>';
+    }
+
+    const PHOTO_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.4"/><path d="M21 15l-4.5-4.5L9 18"/></svg>';
+    const VIDEO_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="8,6 19,12 8,18" fill="currentColor" stroke="none"/></svg>';
+
+    // ==================== 通用确认 / 提示弹窗 ====================
+    function confirmDialog({ title, html, okText = '确认', cancelText = '再看看', danger = false, hideCancel = false }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        const yes = document.getElementById('btn-confirm-yes');
+        const no = document.getElementById('btn-confirm-no');
+        const x = document.getElementById('btn-confirm-x');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-body').innerHTML = html;
+        yes.textContent = okText;
+        no.textContent = cancelText;
+        no.hidden = Boolean(hideCancel);
+        yes.classList.toggle('danger-btn', danger);
+        const ac = new AbortController();
+        const done = (v) => {
+          ac.abort();
+          modal.classList.remove('open');
+          resolve(v);
+        };
+        yes.addEventListener('click', () => done(true), { signal: ac.signal });
+        no.addEventListener('click', () => done(false), { signal: ac.signal });
+        x.addEventListener('click', () => done(false), { signal: ac.signal });
+        modal.addEventListener('click', (e) => { if (e.target === modal) done(false); }, { signal: ac.signal });
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+        const bodyEl = document.getElementById('confirm-body');
+        modal.classList.add('open');
+        if (bodyEl) bodyEl.scrollTop = 0;
+      });
+    }
+
+    // ==================== L1 路由与独立首屏渲染 ====================
+    function renderL1Home() {
+      const grid = document.getElementById('l1-service-grid');
+      const prices = getMergedPrices();
+      const services = (catalog.services || []).filter((s) => s.enabled !== false);
+
+      grid.innerHTML = services.map((svc) => {
+        const isLive = svc.status === 'live';
+        const baseP = V2.resolveBasePrice(svc, prices);
+        const priceHtml = isLive
+          ? (baseP > 0 ? `<span class="l1-price-hint">${esc(svc.basePackageName || '基础套餐')} ¥${baseP} 起</span>` : `<span class="l1-price-hint">${esc(svc.basePackageName || '按需选配')}</span>`)
+          : '<span class="l1-price-hint muted">独立选配通道已预留</span>';
+
+        return `
+          <button type="button" class="l1-card ${isLive ? 'is-live' : 'is-reserved'}" data-service-id="${esc(svc.id)}">
+            <div>
+              <div class="l1-card-top">
+                <span class="l1-icon" aria-hidden="true">${serviceIconSvg(svc.icon)}</span>
+                <span class="l1-status-pill ${isLive ? 'live' : 'reserved'}">${isLive ? '已上线 · 可选配' : '筹备中 · 敬请期待'}</span>
+              </div>
+              <div style="margin-top:14px;">
+                <div class="l1-card-title">${esc(svc.name)}</div>
+                <div class="l1-card-sub">${esc(svc.subtitle || '')}</div>
+              </div>
+            </div>
+            <div class="l1-card-foot">
+              ${priceHtml}
+              <span class="l1-arrow">${isLive ? '进入选配 →' : '查看说明 ›'}</span>
+            </div>
+          </button>`;
+      }).join('');
+
+      grid.querySelectorAll('.l1-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-service-id');
+          const svc = (catalog.services || []).find((s) => s.id === id && s.enabled !== false);
+          if (!svc) return;
+          if (svc.status !== 'live') {
+            confirmDialog({
+              title: `${svc.name} · 敬请期待`,
+              html: `
+                <div class="order-notice info" style="margin-bottom:4px;">
+                  <b>「${esc(svc.name)}」</b>目前正在筹备完善中，暂未开放自助选配单。
+                </div>
+                <p style="font-size:13px;color:var(--text-sec);line-height:1.65;">
+                  ${esc(svc.subtitle || '该板块拥有独立数据与选配扩展通道，正式上线后将第一时间开放自助下单。')}<br>
+                  如您现在就有 <b>${esc(svc.name)}</b> 需求，欢迎直接私聊联系工坊客服为您人工定制报价！
+                </p>`,
+              okText: '知道了',
+              hideCancel: true
+            });
+            return;
+          }
+          navigateToService(svc.id);
+        });
+      });
+    }
+
+    function navigateToService(serviceId, { pushHash = true } = {}) {
+      const svc = (catalog.services || []).find((s) => s.id === serviceId && s.enabled !== false && s.status === 'live');
+      if (!svc) {
+        navigateToHome({ pushHash });
+        return;
+      }
+      const changedService = activeServiceId !== svc.id;
+      activeServiceId = svc.id;
+      if (changedService || !dynState || dynState.serviceType !== svc.id) {
+        dynState = V2.createDefaultState(svc);
+      }
+      if (pushHash) {
+        const targetHash = `#/service/${encodeURIComponent(svc.id)}`;
+        if (location.hash !== targetHash) location.hash = targetHash;
+      }
+      applyViewVisibility();
+      renderConfiguratorFull();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function navigateToHome({ pushHash = true } = {}) {
+      activeServiceId = null;
+      if (pushHash) {
+        if (location.hash && location.hash !== '#/' && !location.hash.startsWith('#order=')) {
+          location.hash = '#/';
+        }
+      }
+      applyViewVisibility();
+      renderL1Home();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function applyViewVisibility() {
+      const svc = getActiveService();
+      const inConfig = Boolean(svc);
+      const brandBar = document.querySelector('.brand-bar');
+      if (brandBar) brandBar.classList.toggle('in-config', inConfig);
+      document.getElementById('view-l1-home').hidden = inConfig;
+      document.getElementById('view-configurator').hidden = !inConfig;
+      document.getElementById('sticky-bar').hidden = !inConfig;
+      document.getElementById('btn-back-l1').hidden = !inConfig;
+      document.getElementById('btn-reset').hidden = !inConfig;
+      if (!inConfig) {
+        document.getElementById('floating-nav').classList.remove('visible');
+        document.getElementById('brand-mode-badge').textContent = '服务选择';
+        document.getElementById('brand-sub-text').textContent = 'oceanic controller studio · 请选择下方服务板块进入专属定制';
+      } else {
+        document.getElementById('brand-mode-badge').textContent = svc.name;
+        document.getElementById('brand-sub-text').textContent = 'oceanic controller studio · 勾选专属配置，实时算价，一键生成标准配置单';
+      }
+    }
+
+    function syncRouteFromHash() {
+      const h = location.hash || '';
+      if (h.startsWith('#order=')) {
+        // 私密订单直达：不被首屏拦截，默认背景展示首屏并直接打开订单详情弹窗
+        if (!activeServiceId) {
+          applyViewVisibility();
+          renderL1Home();
+        }
+        return;
+      }
+      const m = h.match(/^#\/service\/([^/?#]+)/);
+      if (m) {
+        const sid = decodeURIComponent(m[1]);
+        const svc = (catalog.services || []).find((s) => s.id === sid && s.enabled !== false && s.status === 'live');
+        if (svc) {
+          navigateToService(svc.id, { pushHash: false });
+          return;
+        }
+      }
+      navigateToHome({ pushHash: false });
+    }
+
+    document.getElementById('btn-back-l1').addEventListener('click', async () => {
+      if (editing && isEditDirty()) {
+        const ok = await confirmDialog({
+          title: '返回服务选择页？',
+          html: `<p>您正在修改订单 <b>${esc(editing.order.code)}</b>，未保存的改动不会生效。</p>`,
+          okText: '放弃修改并返回',
+          cancelText: '留在本页',
+          danger: true
+        });
+        if (!ok) return;
+        exitEdit({ restore: false });
+      } else if (editing) {
+        exitEdit({ restore: false });
+      }
+      navigateToHome({ pushHash: true });
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash.startsWith('#order=')) {
+        handlePrivateLink();
+      } else {
+        syncRouteFromHash();
+      }
+    });
+
+    // ==================== 媒体（实拍图 + B 站实拍视频） ====================
+    async function loadMediaCatalog() {
+      mediaMap.clear();
+      try {
+        const data = await API.listMedia();
+        (data.media || []).forEach((m) => {
+          const hasImg = m.hasImage !== undefined ? Boolean(m.hasImage) : Boolean(m.url);
+          const vUrl = (m.videoUrl && V2.isValidHttpUrl(m.videoUrl)) ? m.videoUrl : '';
+          mediaMap.set(m.key, {
+            key: m.key,
+            title: m.title || m.key,
+            hasImage: hasImg,
+            imageUrl: hasImg ? (m.imageUrl || m.url) : '',
+            hasVideo: Boolean(vUrl),
+            videoUrl: vUrl
+          });
+        });
+      } catch {
+        (window.JH_CONFIG.mediaSlots || []).forEach((s) => {
+          if (s.defaultFile) {
+            mediaMap.set(s.key, {
+              key: s.key,
+              title: s.title,
+              hasImage: true,
+              imageUrl: `./api/media/${s.key}`,
+              hasVideo: false,
+              videoUrl: ''
+            });
+          }
+        });
+      }
+
+      if (activeServiceId) refreshAllMediaButtons();
+    }
+
+    function mediaButtonsHtml(mediaKey, titleHint = '') {
+      if (!mediaKey) return '';
+      const entry = mediaMap.get(mediaKey);
+      if (!entry) return `<span class="media-btn-group" data-media-slot="${esc(mediaKey)}" data-media-title="${esc(titleHint)}"></span>`;
+      const btns = [];
+      if (entry.hasImage && entry.imageUrl) {
+        btns.push(`<button type="button" class="media-pill-btn photo" data-open-photo="${esc(mediaKey)}" data-photo-title="${esc(titleHint || entry.title)}">${PHOTO_ICON_SVG}实拍图</button>`);
+      }
+      if (entry.hasVideo && entry.videoUrl && V2.isValidHttpUrl(entry.videoUrl)) {
+        btns.push(`<a class="media-pill-btn video" href="${esc(entry.videoUrl)}" target="_blank" rel="noopener noreferrer" data-open-video="1">${VIDEO_ICON_SVG}实拍视频</a>`);
+      }
+      return `<span class="media-btn-group" data-media-slot="${esc(mediaKey)}" data-media-title="${esc(titleHint)}">${btns.join('')}</span>`;
+    }
+
+    function refreshAllMediaButtons() {
+      document.querySelectorAll('[data-media-slot]').forEach((wrap) => {
+        const key = wrap.getAttribute('data-media-slot');
+        const titleHint = wrap.getAttribute('data-media-title') || '';
+        const entry = mediaMap.get(key);
+        const btns = [];
+        if (entry && entry.hasImage && entry.imageUrl) {
+          btns.push(`<button type="button" class="media-pill-btn photo" data-open-photo="${esc(key)}" data-photo-title="${esc(titleHint || entry.title)}">${PHOTO_ICON_SVG}实拍图</button>`);
+        }
+        if (entry && entry.hasVideo && entry.videoUrl && V2.isValidHttpUrl(entry.videoUrl)) {
+          btns.push(`<a class="media-pill-btn video" href="${esc(entry.videoUrl)}" target="_blank" rel="noopener noreferrer" data-open-video="1">${VIDEO_ICON_SVG}实拍视频</a>`);
+        }
+        wrap.innerHTML = btns.join('');
+      });
+
+      document.querySelectorAll('[data-inline-thumb-key]').forEach((card) => {
+        const key = card.getAttribute('data-inline-thumb-key');
+        const entry = mediaMap.get(key);
+        if (entry && entry.hasImage && entry.imageUrl) {
+          card.style.display = 'flex';
+          const img = card.querySelector('img');
+          if (img) img.src = entry.imageUrl;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function openPhotoModal(mediaKey, fallbackTitle = '实拍详情图') {
+      const entry = mediaMap.get(mediaKey);
+      if (!entry || !entry.hasImage || !entry.imageUrl) {
+        showToast('暂未上传该项实拍图', true);
+        return;
+      }
+      document.getElementById('media-modal-title').textContent = fallbackTitle || entry.title || '实拍详情图';
+      const imgEl = document.getElementById('media-modal-img');
+      imgEl.src = entry.imageUrl;
+      imgEl.alt = fallbackTitle || entry.title || '实拍详情图';
+      document.getElementById('btn-media-raw').href = entry.imageUrl;
+
+      const videoBtn = document.getElementById('btn-media-video');
+      if (entry.hasVideo && entry.videoUrl && V2.isValidHttpUrl(entry.videoUrl)) {
+        videoBtn.href = entry.videoUrl;
+        videoBtn.hidden = false;
+      } else {
+        videoBtn.href = '#';
+        videoBtn.hidden = true;
+      }
+      const mediaModalEl = document.getElementById('media-modal');
+      mediaModalEl.classList.add('open');
+      mediaModalEl.querySelectorAll('.modal-card, .modal-body').forEach((el) => { el.scrollTop = 0; });
+    }
+
+    ['btn-close-media', 'btn-close-media-ok'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        document.getElementById('media-modal').classList.remove('open');
+      });
+    });
+    document.getElementById('media-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'media-modal') e.target.classList.remove('open');
+    });
+
+    // ==================== 100% 目录驱动：L2 预览框 + L2 悬浮条 + L3/L4 正文 ====================
+    function formatAddonPriceBadge(item, dynSt, prices) {
+      if (item.isSelf) return { cls: 'up-price self', text: '自购' };
+      if (item.pricingMode === 'by_option_tier') {
+        const enabledGroups = (item.optionGroups || []).filter((g) => g.enabled !== false);
+        const bucket = (dynSt.addonOpts && dynSt.addonOpts[item.id]) || {};
+        for (const og of enabledGroups) {
+          if (V2.getSelectedOptionForGroup(og, bucket)) {
+            const p = V2.resolveNodePrice(og, prices);
+            return p === 0
+              ? { cls: 'up-price free', text: '限时免费' }
+              : { cls: 'up-price', text: `+¥${p}` };
+          }
+        }
+        const ps = enabledGroups.map((og) => V2.resolveNodePrice(og, prices));
+        if (ps.length && ps.every((p) => p === 0)) return { cls: 'up-price free', text: '限时免费' };
+        return {
+          cls: 'up-price',
+          text: ps.map((p) => (p === 0 ? '免费' : `+¥${p}`)).join(' / ')
+        };
+      }
+      const p = V2.resolveNodePrice(item, prices);
+      if (p === 0) return { cls: 'up-price free', text: '限时免费' };
+      const suffix = item.unit && item.unit.startsWith('/') ? item.unit : '';
+      return { cls: 'up-price', text: `+¥${p}${suffix}` };
+    }
+
+    function renderConfiguratorFull() {
+      const svc = getActiveService();
+      if (!svc) return;
+      const prices = getMergedPrices();
+      const basePrice = V2.resolveBasePrice(svc, prices);
+      const enabledSections = (svc.sections || []).filter((s) => s.enabled !== false);
+
+      // 头部基础套餐
+      document.getElementById('board-base-title').textContent = svc.basePackageName || '基础套餐';
+      document.getElementById('board-base-desc').textContent = svc.basePackageDesc || '';
+      document.getElementById('board-base-price').textContent = `¥${basePrice}`;
+      document.getElementById('foot-base-name').textContent = svc.basePackageName || '基础套餐';
+      document.getElementById('foot-base-price').textContent = String(basePrice);
+      document.getElementById('foot-base-price-2').textContent = String(basePrice);
+
+      // L2 上方预览框卡片骨架（用 CSS 变量承载桌面列数，避免内联 gridTemplateColumns 在手机横竖屏旋转时锁死）
+      const qGrid = document.getElementById('quick-nav-grid');
+      const cols = Math.min(6, Math.max(1, enabledSections.length));
+      qGrid.style.setProperty('--qnav-cols', String(cols));
+      qGrid.innerHTML = enabledSections.map((sec, idx) => {
+        const domId = sec.domId || sec.id;
+        return `
+          <button type="button" class="qnav-btn ${idx === 0 ? 'is-active' : ''}" data-jump="${esc(domId)}" data-sec-id="${esc(sec.id)}">
+            <div class="qnav-top">
+              <span class="qnav-icon" aria-hidden="true">${sectionIconSvg(sec.icon)}</span>
+              <span class="qnav-top-right">
+                <span class="qnav-badge" data-qstatus="${esc(sec.id)}">${sec.optionalSection ? '可选' : '标配'}</span>
+                <span class="qnav-delta" data-qdelta="${esc(sec.id)}" hidden></span>
+              </span>
+            </div>
+            <div class="qnav-body">
+              <div class="qnav-title">${sec.numLabel ? `<span class="qnav-num">${esc(sec.numLabel)}</span>` : ''}${esc(sec.navTitle || sec.shortTitle || sec.title)}</div>
+              <div class="qnav-l3-list" data-ql3="${esc(sec.id)}"></div>
+            </div>
+          </button>`;
+      }).join('');
+
+      // L2 下拉浮动条骨架
+      const floatTrack = document.getElementById('float-nav-track');
+      floatTrack.innerHTML = `<div class="float-nav-lens" id="float-nav-lens" aria-hidden="true"></div>` + enabledSections.map((sec, idx) => {
+        const domId = sec.domId || sec.id;
+        return `
+          <button type="button" class="fnav-btn ${idx === 0 ? 'is-active' : ''}" data-jump="${esc(domId)}" data-sec-id="${esc(sec.id)}">
+            <span class="fnav-dot" aria-hidden="true"></span>
+            <span class="fnav-label">${esc(sec.shortTitle || sec.navTitle || sec.title)}</span>
+            <span class="fnav-delta" data-fdelta="${esc(sec.id)}" hidden></span>
+          </button>`;
+      }).join('');
+
+      // 正文 L2 -> L3 -> L4 渲染
+      const rootEl = document.getElementById('catalog-sections-root');
+      if (!enabledSections.length) {
+        rootEl.innerHTML = '<div style="padding:48px 20px;text-align:center;color:var(--text-muted);font-size:14px;">该服务板块暂未配置选配项目，敬请期待。</div>';
+      } else {
+        rootEl.innerHTML = enabledSections.map((sec) => renderSectionHtml(sec, prices)).join('');
+      }
+
+      activeSecId = enabledSections[0] ? (enabledSections[0].domId || enabledSections[0].id) : '';
+      updateConfiguratorUI();
+      requestAnimationFrame(() => {
+        setActiveSection(activeSecId);
+        syncOnScroll();
+      });
+    }
+
+    function computeItemOptMutexCounts(item) {
+      const counts = new Map();
+      if (!item || !Array.isArray(item.optionGroups)) return counts;
+      item.optionGroups.filter((g) => g.enabled !== false).forEach((og) => {
+        const ogKey = V2.getEffectiveMutexKey(og, 1);
+        (og.options || []).filter((o) => o.enabled !== false).forEach((o) => {
+          const k = V2.getEffectiveMutexKey(o, ogKey);
+          counts.set(k, (counts.get(k) || 0) + 1);
+        });
+      });
+      return counts;
+    }
+
+    function renderOptionGroupHtml(og, ownerType, ownerId, itemForPrice, prices, optMutexCounts) {
+      const enabledOpts = (og.options || []).filter((o) => o.enabled !== false);
+      if (!enabledOpts.length) return '';
+
+      const counts = optMutexCounts || computeItemOptMutexCounts(itemForPrice);
+      const ogKey = V2.getEffectiveMutexKey(og, 1);
+      const optKeys = enabledOpts.map((opt) => V2.getEffectiveMutexKey(opt, ogKey));
+      const distinctKeys = new Set(optKeys);
+      const allIndependent = optKeys.every((k) => (counts.get(k) || 1) === 1);
+
+      let titleHtml = esc(og.name);
+      if (og.priceKey) {
+        const tierP = V2.resolveNodePrice(og, prices);
+        titleHtml += tierP === 0
+          ? '（<span style="color:#059669;font-weight:700;">限时免费</span>）'
+          : `（+¥${tierP}）`;
+      } else if (allIndependent && enabledOpts.length > 1) {
+        titleHtml += '（可多选）';
+      } else if (distinctKeys.size === 1) {
+        titleHtml += enabledOpts.length === 2 ? '（二选一）' : '（单选）';
+      } else {
+        titleHtml += '（按组单选 · 可叠加）';
+      }
+      if (og.required) titleHtml += '<span class="req">*</span>';
+
+      const mediaHtml = og.mediaKey ? mediaButtonsHtml(og.mediaKey, `${itemForPrice ? itemForPrice.name + ' · ' : ''}${og.name}`) : '';
+      const pillsHtml = enabledOpts.map((opt) => {
+        const optKey = V2.getEffectiveMutexKey(opt, ogKey);
+        const isIndependent = (counts.get(optKey) || 1) === 1;
+        const dotHtml = opt.color ? `<span class="color-dot" style="background:${esc(opt.color)};"></span>` : '';
+        let lbl = opt.displayLabel || opt.label;
+        if (og.showPriceInPill && itemForPrice) {
+          const baseUnitP = V2.resolveNodePrice(itemForPrice, prices);
+          const total = baseUnitP * (Number(opt.priceMult) || 1);
+          lbl = total === 0 ? `${opt.label} (免费)` : `${opt.label} (+¥${total})`;
+        }
+        return `<span class="pill ${isIndependent ? 'is-multi' : ''}" data-opt-owner="${esc(ownerType)}" data-owner-id="${esc(ownerId)}" data-og-id="${esc(og.id)}" data-val="${esc(opt.label)}">${dotHtml}${esc(lbl)}</span>`;
+      }).join('');
+
+      return `
+        <div class="sub-group">
+          <div class="sub-head-row">
+            <div class="sub-title">${titleHtml}</div>
+            ${mediaHtml}
+          </div>
+          <div class="pill-list">${pillsHtml}</div>
+        </div>`;
+    }
+
+    function renderSectionHtml(sec, prices) {
+      const enabledParts = (sec.parts || []).filter((p) => p.enabled !== false);
+      if (!enabledParts.length) return '';
+      const domId = sec.domId || sec.id;
+
+      const partsHtml = enabledParts.map((part) => {
+        const rowDomId = part.domId || part.id;
+        const enabledAddonGroups = part.hasAddons === false
+          ? []
+          : (part.addonGroups || []).filter((g) => g.enabled !== false && (g.items || []).some((it) => it.enabled !== false));
+        const hasAddons = enabledAddonGroups.length > 0;
+        const stdExists = Boolean(part.standard && part.standard.exists && part.standard.item && part.standard.item.enabled !== false);
+        const stdItem = stdExists ? part.standard.item : null;
+
+        // 统计同一 L3 部件下所有上架 L4 加配项的内部互斥组分布（严禁渲染数字序号）
+        const partMutexCounts = new Map();
+        enabledAddonGroups.forEach((grp) => {
+          (grp.items || []).filter((it) => it.enabled !== false).forEach((it) => {
+            const k = V2.getEffectiveMutexKey(it, 1);
+            partMutexCounts.set(k, (partMutexCounts.get(k) || 0) + 1);
+          });
+        });
+
+        // 左侧标配区
+        let leftHtml = '';
+        if (stdExists) {
+          const stdHasSubMedia = (stdItem.optionGroups || []).some((og) => og.enabled !== false && Boolean(og.mediaKey));
+          const stdMediaHtml = (!stdHasSubMedia && stdItem.mediaKey) ? mediaButtonsHtml(stdItem.mediaKey, `${part.name} · ${stdItem.name}`) : '';
+          const stdOptCounts = computeItemOptMutexCounts(stdItem);
+          const stdGroupsHtml = (stdItem.optionGroups || []).filter((og) => og.enabled !== false)
+            .map((og) => renderOptionGroupHtml(og, 'std', part.id, stdItem, prices, stdOptCounts)).join('');
+          leftHtml = `
+            <div class="col-left" data-left-part="${esc(part.id)}">
+              <div class="std-top">
+                <div class="std-label-wrap">
+                  <span class="part-tag">${esc(part.name)}</span>
+                  <span class="std-name">${esc(stdItem.name)}</span>
+                </div>
+                <div class="std-right">
+                  ${stdMediaHtml}
+                  <span class="std-badge active" data-part-badge="${esc(part.id)}">标配生效</span>
+                </div>
+              </div>
+              ${stdGroupsHtml}
+            </div>`;
+        } else {
+          leftHtml = `
+            <div class="col-left" data-left-part="${esc(part.id)}">
+              <div class="std-top">
+                <div class="std-label-wrap">
+                  <span class="part-tag">${esc(part.name)}</span>
+                  <span class="std-name">${esc((part.standard && part.standard.emptyLabel) || '按需加购')}</span>
+                </div>
+                <span class="std-badge" data-part-badge="${esc(part.id)}">可选</span>
+              </div>
+            </div>`;
+        }
+
+        // 右侧加配区（hasAddons=false 时绝不渲染虚线加配框；完全按 L4 互斥组动态适配单选圆点/多选方框，严禁显示数字）
+        let rightHtml = '';
+        if (!hasAddons) {
+          rightHtml = `
+            <div class="col-right empty-mobile">
+              <div class="no-upgrade-box">${esc(part.noAddonNote || `${part.name}费用已包含在基础套餐内`)}</div>
+            </div>`;
+        } else {
+          const boxesHtml = enabledAddonGroups.map((grp) => {
+            const enabledItems = (grp.items || []).filter((it) => it.enabled !== false);
+
+            // 按内部互斥组聚类（保留首次出现顺序，绝不透出任何序号数字）
+            const clusters = [];
+            const clusterMap = new Map();
+            enabledItems.forEach((it) => {
+              const k = V2.getEffectiveMutexKey(it, 1);
+              if (!clusterMap.has(k)) {
+                const entry = { key: k, items: [] };
+                clusterMap.set(k, entry);
+                clusters.push(entry);
+              }
+              clusterMap.get(k).items.push(it);
+            });
+
+            const allSinglePeer = clusters.every((c) => (partMutexCounts.get(c.key) || 1) === 1);
+            const isSingleCluster = clusters.length === 1;
+            const isHybrid = clusters.length > 1 && !allSinglePeer;
+
+            let chipText = '互斥单选';
+            let chipCls = 'rule-chip';
+            if (isHybrid) {
+              chipText = '按组单选 · 可叠加';
+              chipCls = 'rule-chip hybrid';
+            } else if (allSinglePeer) {
+              chipText = enabledItems.length > 1 ? '可多选叠加' : '按需勾选';
+              chipCls = 'rule-chip multi';
+            } else if (isSingleCluster && enabledAddonGroups.length > 1 && grp.ruleText && grp.ruleText.includes('同选')) {
+              chipText = '互斥单选 · 可与换装同选';
+              chipCls = 'rule-chip';
+            } else {
+              chipText = '互斥单选';
+              chipCls = 'rule-chip';
+            }
+
+            const renderAddonCard = (it) => {
+              const itKey = V2.getEffectiveMutexKey(it, 1);
+              const isRadio = (partMutexCounts.get(itKey) || 1) >= 2;
+              // 场景 A vs 场景 B：有下属选项分组挂载 mediaKey 时（如 类肤壳），删除 L4 主行右侧按钮
+              const subGroups = (it.optionGroups || []).filter((og) => og.enabled !== false);
+              const subHasMedia = subGroups.some((og) => Boolean(og.mediaKey));
+              const mainMediaHtml = (!subHasMedia && it.mediaKey) ? mediaButtonsHtml(it.mediaKey, it.name) : '';
+              const priceInfo = formatAddonPriceBadge(it, dynState, prices);
+              const tagHtml = it.tag ? `<span class="up-tag ${it.tagStyle === 'add' ? 'add' : ''}">${esc(it.tag)}</span>` : '';
+              const hintHtml = it.subHint ? `<span class="up-sub-hint">（${esc(it.subHint)}）</span>` : '';
+              const optCounts = computeItemOptMutexCounts(it);
+
+              const hasDrawer = it.hasNote || subGroups.length > 0;
+              let drawerInner = '';
+              if (hasDrawer) {
+                if (it.hasNote && it.mediaKey) {
+                  const mEntry = mediaMap.get(it.mediaKey);
+                  const showThumb = Boolean(mEntry && mEntry.hasImage && mEntry.imageUrl);
+                  drawerInner += `
+                    <div class="inline-thumb-card" data-inline-thumb-key="${esc(it.mediaKey)}" data-open-photo="${esc(it.mediaKey)}" data-photo-title="${esc(it.name)}" style="display:${showThumb ? 'flex' : 'none'};">
+                      <img src="${showThumb ? esc(mEntry.imageUrl) : ''}" alt="${esc(it.name)}实拍" loading="lazy" />
+                      <div class="inline-thumb-meta">
+                        <div class="inline-thumb-title">${esc(it.inlineThumbTitle || `${it.name} · 实拍图`)}</div>
+                        <div class="inline-thumb-sub">${esc(it.inlineThumbSub || '点击查看大图')}</div>
+                      </div>
+                    </div>`;
+                }
+                if (it.hasNote) {
+                  const curNote = (dynState.notes && dynState.notes[it.id]) || '';
+                  drawerInner += `
+                    <div class="sub-group">
+                      <div class="sub-title">${esc(it.noteLabel || '颜色 / 定制备注（选填）')}</div>
+                      <input type="text" class="text-input compact" data-item-note="${esc(it.id)}" maxlength="30" value="${esc(curNote)}" placeholder="${esc(it.notePlaceholder || '填写期望颜色或说明')}" />
+                    </div>`;
+                }
+                drawerInner += subGroups.map((og) => renderOptionGroupHtml(og, 'addon', it.id, it, prices, optCounts)).join('');
+              }
+
+              return `
+                <div class="up-option" data-addon-grp="${esc(grp.id)}" data-addon-item="${esc(it.id)}" data-part-id="${esc(part.id)}">
+                  <div class="up-main">
+                    <div class="up-left">
+                      <span class="check-dot ${isRadio ? '' : 'square'}"></span>
+                      ${tagHtml}
+                      <span class="up-title">${esc(it.name)}${hintHtml}</span>
+                    </div>
+                    <div class="up-right">
+                      ${mainMediaHtml}
+                      <span class="${priceInfo.cls}" data-item-price="${esc(it.id)}">${esc(priceInfo.text)}</span>
+                    </div>
+                  </div>
+                  ${hasDrawer ? `<div class="up-drawer" data-drawer-item="${esc(it.id)}" style="display:none;">${drawerInner}</div>` : ''}
+                </div>`;
+            };
+
+            let itemsHtml = '';
+            if (isHybrid) {
+              itemsHtml = clusters.map((c) => {
+                const isExclusive = (partMutexCounts.get(c.key) || 1) >= 2;
+                const subHint = isExclusive
+                  ? '<div class="mutex-sub-hint">互斥单选（以下仅可选一项，可与其它组叠加）</div>'
+                  : '<div class="mutex-sub-hint multi">可单独勾选（支持与下方方案同时叠加）</div>';
+                return `<div class="mutex-subgroup">${subHint}${c.items.map(renderAddonCard).join('')}</div>`;
+              }).join('');
+            } else {
+              itemsHtml = enabledItems.map(renderAddonCard).join('');
+            }
+
+            return `
+              <div class="dash-box" data-dash-grp="${esc(grp.id)}">
+                <div class="dash-box-head">
+                  <span>${esc(grp.title || `${part.name}加配`)}</span>
+                  <span class="${chipCls}">${esc(chipText)}</span>
+                </div>
+                ${itemsHtml}
+              </div>`;
+          }).join('');
+
+          rightHtml = `<div class="col-right" style="gap:10px;">${boxesHtml}</div>`;
+        }
+
+        return `<div class="item-row ${hasAddons ? '' : 'no-upgrade-row'}" id="${esc(rowDomId)}" data-part-row="${esc(part.id)}">${leftHtml}${rightHtml}</div>`;
+      }).join('');
+
+      return `
+        <section class="cat-section" id="${esc(domId)}" data-sec-id="${esc(sec.id)}">
+          <div class="cat-header">
+            <div class="cat-title-wrap">
+              <span class="sec-bar"></span>
+              <h2 class="sec-name">${esc(sec.title)}</h2>
+            </div>
+            ${sec.hint ? `<span class="cat-hint">${esc(sec.hint)}</span>` : ''}
+          </div>
+          ${partsHtml}
+        </section>`;
+    }
+
+    // ==================== 实时状态同步到 UI（含 L2 双态差价 + L3 高亮） ====================
+    function orderOldPrices(order) {
+      const q = order && order.quote;
+      if (q && q.prices && typeof q.prices === 'object') return q.prices;
+      if (q && q.priceVersion && window.JH_CONFIG.priceTables && window.JH_CONFIG.priceTables[q.priceVersion]) {
+        return window.JH_CONFIG.priceTables[q.priceVersion];
+      }
+      return getMergedPrices();
+    }
+
+    function evaluateCurrent() {
+      const svc = getActiveService();
+      if (!svc) return null;
+      const livePrices = getMergedPrices();
+      if (editing) {
+        const oldDyn = V2.ensureDynState(editing.order.v2State || editing.order.state, svc);
+        const changedPricing = V2.pricingSignatureDynamic(svc, oldDyn) !== V2.pricingSignatureDynamic(svc, dynState);
+        if (!changedPricing) {
+          const oldP = V2.buildMergedPriceMap(catalog, orderOldPrices(editing.order));
+          const ev = V2.evaluateService(svc, dynState, oldP);
+          ev.reusedOldPricing = true;
+          return ev;
+        }
+      }
+      const ev = V2.evaluateService(svc, dynState, livePrices);
+      ev.reusedOldPricing = false;
+      return ev;
+    }
+
+    function updateConfiguratorUI() {
+      const svc = getActiveService();
+      if (!svc || !dynState) return;
+      const prices = getMergedPrices();
+      const ev = evaluateCurrent();
+      if (!ev) return;
+
+      // 1. 同步所有选配卡片激活态、抽屉展开与动态价签
+      (svc.sections || []).filter((s) => s.enabled !== false).forEach((sec) => {
+        (sec.parts || []).filter((p) => p.enabled !== false).forEach((part) => {
+          const overridden = V2.isPartStandardOverridden(part, dynState);
+          const leftEl = document.querySelector(`[data-left-part="${CSS.escape(part.id)}"]`);
+          if (leftEl) leftEl.classList.toggle('overridden', overridden);
+
+          const groups = part.hasAddons === false ? [] : (part.addonGroups || []).filter((g) => g.enabled !== false);
+          let selectedAddonCount = 0;
+          groups.forEach((grp) => {
+            const selIds = V2.getSelectedAddonIds(grp, dynState);
+            selectedAddonCount += selIds.length;
+            (grp.items || []).filter((it) => it.enabled !== false).forEach((it) => {
+              const active = selIds.includes(it.id);
+              const optEl = document.querySelector(`[data-addon-grp="${CSS.escape(grp.id)}"][data-addon-item="${CSS.escape(it.id)}"]`);
+              if (optEl) optEl.classList.toggle('active', active);
+              const drawer = document.querySelector(`[data-drawer-item="${CSS.escape(it.id)}"]`);
+              if (drawer) drawer.style.display = active ? 'flex' : 'none';
+              const priceEl = document.querySelector(`[data-item-price="${CSS.escape(it.id)}"]`);
+              if (priceEl) {
+                const pi = formatAddonPriceBadge(it, dynState, prices);
+                priceEl.className = pi.cls;
+                priceEl.textContent = pi.text;
+              }
+            });
+          });
+
+          // 左侧标配徽标文字
+          const badgeEl = document.querySelector(`[data-part-badge="${CSS.escape(part.id)}"]`);
+          if (badgeEl) {
+            const stdExists = Boolean(part.standard && part.standard.exists && part.standard.item);
+            if (!stdExists) {
+              badgeEl.textContent = selectedAddonCount > 0 ? `已选 ${selectedAddonCount} 项` : '可选';
+              badgeEl.className = 'std-badge ' + (selectedAddonCount > 0 ? 'upgraded' : '');
+            } else if (overridden) {
+              badgeEl.textContent = selectedAddonCount > 1 ? '已换装+叠加' : '已选加配';
+              badgeEl.className = 'std-badge upgraded';
+            } else if (selectedAddonCount > 0) {
+              badgeEl.textContent = '标配+加配';
+              badgeEl.className = 'std-badge upgraded';
+            } else {
+              const hasReqOpts = (part.standard.item.optionGroups || []).some((og) => og.enabled !== false && og.required);
+              badgeEl.textContent = hasReqOpts ? '标配必选' : (part.hasAddons === false ? '标配已含' : '标配生效');
+              badgeEl.className = 'std-badge active';
+            }
+          }
+        });
+      });
+
+      // 2. 同步所有选项胶囊选中态（兼容单选字符串与多选数组）
+      document.querySelectorAll('.pill[data-opt-owner]').forEach((pill) => {
+        const owner = pill.getAttribute('data-opt-owner');
+        const ownerId = pill.getAttribute('data-owner-id');
+        const ogId = pill.getAttribute('data-og-id');
+        const val = pill.getAttribute('data-val');
+        const bucket = owner === 'std'
+          ? (dynState.std && dynState.std[ownerId])
+          : (dynState.addonOpts && dynState.addonOpts[ownerId]);
+        const cur = bucket ? bucket[ogId] : null;
+        const selected = Array.isArray(cur) ? cur.includes(val) : (cur === val);
+        pill.classList.toggle('selected', selected);
+      });
+
+      // 3. 更新 L2 上方预览框（标配/加配状态 + L3 标题高亮 + 差价）与 下拉浮动条差价
+      const topSummary = document.getElementById('quick-nav-summary');
+      if (topSummary) {
+        if (ev.selectedCount > 0) {
+          topSummary.textContent = ev.addonTotal > 0
+            ? `已加配 ${ev.selectedCount} 项 · +¥${ev.addonTotal}`
+            : (ev.freeAddons.length ? `已选 ${ev.selectedCount} 项（限时免费）` : `已选 ${ev.selectedCount} 项自购`);
+          topSummary.classList.add('has-addons');
+        } else {
+          topSummary.textContent = '默认基础标配';
+          topSummary.classList.remove('has-addons');
+        }
+      }
+
+      Object.values(ev.sectionStats || {}).forEach((st) => {
+        // 上方预览框状态徽标
+        const statusEl = document.querySelector(`[data-qstatus="${CSS.escape(st.secId)}"]`);
+        if (statusEl) {
+          statusEl.textContent = st.statusLabel;
+          statusEl.classList.toggle('free', st.hasFree && st.delta === 0);
+        }
+        // 上方预览框差价（差价为 0 严禁显示！）
+        const deltaEl = document.querySelector(`[data-qdelta="${CSS.escape(st.secId)}"]`);
+        if (deltaEl) {
+          if (st.delta > 0) {
+            deltaEl.textContent = `+¥${st.delta}`;
+            deltaEl.hidden = false;
+          } else {
+            deltaEl.textContent = '';
+            deltaEl.hidden = true;
+          }
+        }
+        // 上方预览框 L3 三级标题列表（高亮已选加配的 L3 标题）
+        const l3El = document.querySelector(`[data-ql3="${CSS.escape(st.secId)}"]`);
+        if (l3El) {
+          l3El.innerHTML = (st.l3Parts || []).map((p, idx) => {
+            const sep = idx > 0 ? '<span class="qnav-l3-sep">·</span>' : '';
+            return `${sep}<span class="qnav-l3-item ${p.upgraded ? 'is-upgraded' : ''}">${esc(p.name)}</span>`;
+          }).join('');
+        }
+        // 卡片与浮动条加配高亮态
+        document.querySelectorAll(`[data-sec-id="${CSS.escape(st.secId)}"]`).forEach((btn) => {
+          if (btn.classList.contains('qnav-btn') || btn.classList.contains('fnav-btn')) {
+            btn.classList.toggle('has-addon', st.hasAddon);
+          }
+        });
+        // 下拉顶部条实时差价（差价为 0 只显示模块名，不显示金额！）
+        const fDeltaEl = document.querySelector(`[data-fdelta="${CSS.escape(st.secId)}"]`);
+        if (fDeltaEl) {
+          if (st.delta > 0) {
+            fDeltaEl.textContent = `+¥${st.delta}`;
+            fDeltaEl.hidden = false;
+          } else {
+            fDeltaEl.textContent = '';
+            fDeltaEl.hidden = true;
+          }
+        }
+      });
+
+      // 4. 更新底部悬浮总价栏
+      const totalEl = document.getElementById('sticky-total');
+      const nextPriceText = `¥${ev.totalPrice}`;
+      if (totalEl.textContent && totalEl.textContent !== nextPriceText) {
+        totalEl.classList.remove('price-pop');
+        void totalEl.offsetWidth;
+        totalEl.classList.add('price-pop');
+      }
+      totalEl.textContent = nextPriceText;
+      const extraParts = [];
+      if (ev.freeAddons.length) extraParts.push(`含限时免费${ev.freeAddons.length}项`);
+      if (ev.selfItems.length) extraParts.push(`含自购${ev.selfItems.length}项`);
+      const extraSuffix = extraParts.length ? ` · ${extraParts.join(' · ')}` : '';
+      document.getElementById('sticky-breakdown').textContent =
+        `基础 ¥${ev.basePrice} + 加配 ¥${ev.addonTotal}（已选 ${ev.selectedCount} 项${extraSuffix}）`;
+
+      renderEditChrome(ev);
+      requestAnimationFrame(() => positionLens(activeSecId));
+    }
+
+    // ==================== 事件委托：所有动态选配点击 & 媒体按钮防穿透 ====================
+    document.getElementById('catalog-sections-root').addEventListener('click', (e) => {
+      // 1. 实拍图按钮 / 缩略图（严禁误触外层选配）
+      const photoBtn = e.target.closest('[data-open-photo]');
+      if (photoBtn) {
+        e.stopPropagation();
+        openPhotoModal(photoBtn.getAttribute('data-open-photo'), photoBtn.getAttribute('data-photo-title'));
+        return;
+      }
+      // 2. B 站实拍视频外链按钮（严禁误触外层选配）
+      if (e.target.closest('[data-open-video]')) {
+        e.stopPropagation();
+        return;
+      }
+      // 3. 抽屉内输入框点击防冒泡
+      if (e.target.closest('input, textarea')) {
+        e.stopPropagation();
+        return;
+      }
+      // 4. 选项胶囊点击
+      const pill = e.target.closest('.pill[data-opt-owner]');
+      if (pill) {
+        e.stopPropagation();
+        handlePillClick(pill);
+        return;
+      }
+      // 5. 抽屉空白处点击防折叠
+      if (e.target.closest('.up-drawer')) {
+        e.stopPropagation();
+        return;
+      }
+      // 6. 右侧加配项卡片点击
+      const optCard = e.target.closest('.up-option[data-addon-item]');
+      if (optCard) {
+        handleAddonCardClick(optCard);
+        return;
+      }
+      // 7. 点击灰显的左侧标配栏一键恢复标配
+      const leftCol = e.target.closest('.col-left.overridden[data-left-part]');
+      if (leftCol) {
+        revertPartToStandard(leftCol.getAttribute('data-left-part'));
+      }
+    });
+
+    document.getElementById('catalog-sections-root').addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-item-note]');
+      if (!inp || !dynState) return;
+      const itemId = inp.getAttribute('data-item-note');
+      dynState.notes[itemId] = inp.value;
+    });
+
+    function findPartById(svc, partId) {
+      for (const sec of (svc.sections || [])) {
+        for (const p of (sec.parts || [])) {
+          if (p.id === partId) return p;
+        }
+      }
+      return null;
+    }
+
+    function findAddonById(svc, grpId, itemId) {
+      for (const sec of (svc.sections || [])) {
+        for (const p of (sec.parts || [])) {
+          for (const g of (p.addonGroups || [])) {
+            if (g.id === grpId) {
+              const it = (g.items || []).find((x) => x.id === itemId);
+              if (it) return { part: p, grp: g, item: it };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function writeNormalizedAddonIds(grp, ids) {
+      const clean = [...new Set((ids || []).filter(Boolean))];
+      if (clean.length === 0) {
+        dynState.addons[grp.id] = grp.mode === 'multi' ? [] : '';
+      } else if (clean.length === 1) {
+        dynState.addons[grp.id] = clean[0];
+      } else {
+        dynState.addons[grp.id] = clean;
+      }
+    }
+
+    function writeNormalizedOptLabels(bucket, ogId, labels) {
+      const clean = [...new Set((labels || []).filter(Boolean))];
+      if (clean.length === 0) {
+        delete bucket[ogId];
+      } else if (clean.length === 1) {
+        bucket[ogId] = clean[0];
+      } else {
+        bucket[ogId] = clean;
+      }
+    }
+
+    function findOwnerItemForOptions(svc, owner, ownerId) {
+      if (owner === 'std') {
+        const part = findPartById(svc, ownerId);
+        return part && part.standard && part.standard.item ? part.standard.item : null;
+      }
+      for (const sec of (svc.sections || [])) {
+        for (const p of (sec.parts || [])) {
+          for (const g of (p.addonGroups || [])) {
+            const it = (g.items || []).find((x) => x.id === ownerId);
+            if (it) return it;
+          }
+        }
+      }
+      return null;
+    }
+
+    function revertPartToStandard(partId) {
+      const svc = getActiveService();
+      if (!svc || !dynState) return;
+      const part = findPartById(svc, partId);
+      if (!part) return;
+      (part.addonGroups || []).forEach((grp) => {
+        const ids = V2.getSelectedAddonIds(grp, dynState);
+        const remaining = ids.filter((id) => {
+          const it = (grp.items || []).find((x) => x.id === id);
+          const rel = (it && it.relation) || grp.relation || 'replace';
+          return !V2.isReplaceRelation(rel);
+        });
+        writeNormalizedAddonIds(grp, remaining);
+      });
+      updateConfiguratorUI();
+    }
+
+    function handlePillClick(pill) {
+      const svc = getActiveService();
+      if (!svc || !dynState) return;
+      const owner = pill.getAttribute('data-opt-owner');
+      const ownerId = pill.getAttribute('data-owner-id');
+      const ogId = pill.getAttribute('data-og-id');
+      const val = pill.getAttribute('data-val');
+
+      const ownerItem = findOwnerItemForOptions(svc, owner, ownerId);
+      const enabledGroups = ownerItem ? (ownerItem.optionGroups || []).filter((g) => g.enabled !== false) : [];
+      const og = enabledGroups.find((g) => g.id === ogId);
+      const opt = og && (og.options || []).find((o) => o.enabled !== false && o.label === val);
+      if (!og || !opt) return;
+
+      const mapRoot = owner === 'std' ? dynState.std : dynState.addonOpts;
+      if (!mapRoot[ownerId]) mapRoot[ownerId] = {};
+      const bucket = mapRoot[ownerId];
+
+      const counts = computeItemOptMutexCounts(ownerItem);
+      const ogKey = V2.getEffectiveMutexKey(og, 1);
+      const targetKey = V2.getEffectiveMutexKey(opt, ogKey);
+      const isIndependent = (counts.get(targetKey) || 1) === 1;
+
+      const curLabels = V2.getSelectedOptionsList(og, bucket).map((o) => o.label);
+      const alreadySelected = curLabels.includes(val);
+
+      if (isIndependent) {
+        // 独立可叠加选项：点击切换勾选 / 取消
+        const next = alreadySelected ? curLabels.filter((l) => l !== val) : [...curLabels, val];
+        writeNormalizedOptLabels(bucket, og.id, next);
+      } else if (alreadySelected) {
+        // 互斥单选项：非必选允许再次点击取消；必选保持单选态
+        if (!og.required) {
+          writeNormalizedOptLabels(bucket, og.id, curLabels.filter((l) => l !== val));
+        }
+      } else {
+        // 同号互斥：仅取消同一父项下具有相同互斥键的已选项（保留不同互斥键的已选项）
+        enabledGroups.forEach((peerOg) => {
+          const peerOgKey = V2.getEffectiveMutexKey(peerOg, 1);
+          const peerSel = V2.getSelectedOptionsList(peerOg, bucket);
+          if (!peerSel.length) return;
+          const kept = peerSel
+            .filter((o) => V2.getEffectiveMutexKey(o, peerOgKey) !== targetKey)
+            .map((o) => o.label);
+          writeNormalizedOptLabels(bucket, peerOg.id, kept);
+        });
+        const afterKeep = V2.getSelectedOptionsList(og, bucket).map((o) => o.label);
+        writeNormalizedOptLabels(bucket, og.id, [...afterKeep, val]);
+      }
+
+      // 点击左侧标配胶囊时，若右侧正处于替换状态，自动恢复标配（保留非替换叠加项）
+      if (owner === 'std') {
+        const part = findPartById(svc, ownerId);
+        if (part && V2.isPartStandardOverridden(part, dynState)) {
+          revertPartToStandard(ownerId);
+        }
+      }
+
+      updateConfiguratorUI();
+      pill.classList.remove('ios-pop');
+      void pill.offsetWidth;
+      pill.classList.add('ios-pop');
+    }
+
+    function ensureAddonDefaults(item) {
+      if (!item || !Array.isArray(item.optionGroups) || !item.optionGroups.length) return;
+      if (!dynState.addonOpts[item.id]) dynState.addonOpts[item.id] = {};
+      const bucket = dynState.addonOpts[item.id];
+      const enabledGroups = item.optionGroups.filter((g) => g.enabled !== false);
+      const counts = computeItemOptMutexCounts(item);
+
+      // 记录已占用的互斥键（避免跨组同号互斥如类肤壳重复填默认色）
+      const occupiedMutexKeys = new Set();
+      enabledGroups.forEach((og) => {
+        const ogKey = V2.getEffectiveMutexKey(og, 1);
+        V2.getSelectedOptionsList(og, bucket).forEach((o) => {
+          occupiedMutexKeys.add(V2.getEffectiveMutexKey(o, ogKey));
+        });
+      });
+
+      enabledGroups.forEach((og) => {
+        if (!og.required) return;
+        const opts = (og.options || []).filter((o) => o.enabled !== false);
+        if (!opts.length) return;
+        if (V2.getSelectedOptionsList(og, bucket).length > 0) return;
+
+        const ogKey = V2.getEffectiveMutexKey(og, 1);
+        const defOpt = opts.find((o) => o.label === og.defaultOption) || opts[0];
+        const defKey = V2.getEffectiveMutexKey(defOpt, ogKey);
+        if (occupiedMutexKeys.has(defKey)) return;
+        if ((counts.get(defKey) || 1) === 1 && opts.length > 1) return; // 纯多选不强行预勾
+
+        writeNormalizedOptLabels(bucket, og.id, [defOpt.label]);
+        occupiedMutexKeys.add(defKey);
+      });
+    }
+
+    function handleAddonCardClick(card) {
+      const svc = getActiveService();
+      if (!svc || !dynState) return;
+      const grpId = card.getAttribute('data-addon-grp');
+      const itemId = card.getAttribute('data-addon-item');
+      const found = findAddonById(svc, grpId, itemId);
+      if (!found) return;
+
+      const { part, grp, item } = found;
+      const targetKey = V2.getEffectiveMutexKey(item, 1);
+      const curIds = V2.getSelectedAddonIds(grp, dynState);
+
+      if (curIds.includes(itemId)) {
+        // 再次点击已选项 -> 取消勾选
+        writeNormalizedAddonIds(grp, curIds.filter((id) => id !== itemId));
+      } else {
+        // 勾选新项 -> 仅取消同一 L3 部件下「相同互斥组」的其它已选项，保留「不同互斥组」的已选项（实现同号互斥、异号叠加）
+        (part.addonGroups || []).filter((g) => g.enabled !== false).forEach((peerGrp) => {
+          const peerIds = V2.getSelectedAddonIds(peerGrp, dynState);
+          if (!peerIds.length) return;
+          const kept = peerIds.filter((id) => {
+            const peerIt = (peerGrp.items || []).find((x) => x.id === id);
+            if (!peerIt) return false;
+            return V2.getEffectiveMutexKey(peerIt, 1) !== targetKey;
+          });
+          writeNormalizedAddonIds(peerGrp, kept);
+        });
+        const afterKeep = V2.getSelectedAddonIds(grp, dynState);
+        writeNormalizedAddonIds(grp, [...afterKeep, itemId]);
+        ensureAddonDefaults(item);
+      }
+      updateConfiguratorUI();
+    }
+
+    // ==================== 滚动联动、平滑跳转与 iOS 液态玻璃交互 ====================
+    function positionLens(secDomId) {
+      const floatTrack = document.getElementById('float-nav-track');
+      const floatLens = document.getElementById('float-nav-lens');
+      if (!floatTrack || !floatLens || !secDomId) return;
+      const activeBtn = floatTrack.querySelector(`.fnav-btn[data-jump="${CSS.escape(secDomId)}"]`);
+      if (!activeBtn) return;
+      const left = activeBtn.offsetLeft;
+      const width = activeBtn.offsetWidth;
+      if (width <= 0) return;
+      floatLens.style.width = `${width}px`;
+      floatLens.style.transform = `translate3d(${left}px, 0, 0)`;
+      floatLens.classList.add('ready');
+      const targetScroll = left - (floatTrack.clientWidth - width) / 2;
+      if (floatTrack.scrollWidth > floatTrack.clientWidth + 2) {
+        floatTrack.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+      }
+    }
+
+    function setActiveSection(secDomId) {
+      if (!secDomId) return;
+      activeSecId = secDomId;
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-jump') === secDomId);
+      });
+      positionLens(secDomId);
+    }
+
+    function jumpToSection(secDomId) {
+      const target = document.getElementById(secDomId);
+      if (!target) return;
+      scrollLockUntil = Date.now() + 720;
+      setActiveSection(secDomId);
+      const offset = window.innerWidth <= 780 ? 60 : 68;
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+      window.scrollTo({ top, behavior: 'smooth' });
+      const header = target.querySelector('.cat-header');
+      if (header) {
+        header.classList.remove('sec-jump-highlight');
+        void header.offsetWidth;
+        header.classList.add('sec-jump-highlight');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const jumpBtn = e.target.closest('[data-jump]');
+      if (jumpBtn) {
+        const secDomId = jumpBtn.getAttribute('data-jump');
+        if (secDomId) jumpToSection(secDomId);
+      }
+    });
+
+    document.getElementById('btn-float-top').addEventListener('click', () => {
+      scrollLockUntil = Date.now() + 680;
+      const firstSec = document.querySelector('#catalog-sections-root .cat-section');
+      if (firstSec) setActiveSection(firstSec.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    function syncOnScroll() {
+      const floatNav = document.getElementById('floating-nav');
+      const deckEl = document.getElementById('quick-nav-deck');
+      if (!activeServiceId || !deckEl || !floatNav) {
+        if (floatNav) floatNav.classList.remove('visible');
+        return;
+      }
+      const rect = deckEl.getBoundingClientRect();
+      const shouldShow = rect.bottom < 10;
+      const wasVisible = floatNav.classList.contains('visible');
+      floatNav.classList.toggle('visible', shouldShow);
+      if (shouldShow && !wasVisible) {
+        requestAnimationFrame(() => positionLens(activeSecId));
+      }
+      if (Date.now() < scrollLockUntil) return;
+      const secEls = Array.from(document.querySelectorAll('#catalog-sections-root .cat-section'));
+      if (!secEls.length) return;
+      const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 40);
+      let current = secEls[0].id;
+      if (atBottom) {
+        current = secEls[secEls.length - 1].id;
+      } else {
+        const probeY = window.innerWidth <= 780 ? 118 : 138;
+        for (const el of secEls) {
+          if (el.getBoundingClientRect().top <= probeY) current = el.id;
+        }
+      }
+      if (current !== activeSecId) setActiveSection(current);
+    }
+
+    let rafTick = false;
+    window.addEventListener('scroll', () => {
+      if (rafTick) return;
+      rafTick = true;
+      requestAnimationFrame(() => {
+        rafTick = false;
+        syncOnScroll();
+      });
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      positionLens(activeSecId);
+    }, { passive: true });
+
+    // iOS 26 光泽追踪 + 触控按压保真
+    (() => {
+      const SHEEN_SEL = '.btn-primary, .btn-secondary, .btn-ghost, .qnav-btn, .l1-card';
+      const PRESS_SEL = '.btn-primary, .btn-secondary, .btn-ghost, .qnav-btn, .fnav-btn, .fnav-top-btn, .pill, .media-pill-btn, .l1-card, .modal-close';
+      if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+        document.addEventListener('pointermove', (e) => {
+          const el = e.target.closest ? e.target.closest(SHEEN_SEL) : null;
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            el.style.setProperty('--gx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+            el.style.setProperty('--gy', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+          }
+        }, { passive: true });
+      }
+      let pressingEl = null;
+      const clearPress = () => {
+        if (pressingEl) {
+          pressingEl.classList.remove('is-pressing');
+          pressingEl = null;
+        }
+      };
+      document.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest ? e.target.closest(PRESS_SEL) : null;
+        clearPress();
+        if (el) {
+          pressingEl = el;
+          el.classList.add('is-pressing');
+        }
+      }, { passive: true });
+      window.addEventListener('pointerup', clearPress, { passive: true });
+      window.addEventListener('pointercancel', clearPress, { passive: true });
+    })();
+
+    // ==================== 本机订单历史 + 3 笔进行中上限检查 ====================
+    const HISTORY_KEY = 'jh_my_orders_v1';
+    let memHistory = [];
+    const HISTORY = {
+      list() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+          if (Array.isArray(raw)) return raw.filter((x) => x && x.id && x.token);
+        } catch { /* ignore */ }
+        return memHistory.slice();
+      },
+      save(list) {
+        memHistory = list.slice(0, 30);
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(memHistory)); } catch { /* ignore */ }
+        updateOrdersCount();
+      },
+      get(id) { return this.list().find((x) => x.id === id) || null; },
+      upsert(entry) {
+        const list = this.list();
+        const old = list.find((x) => x.id === entry.id) || {};
+        const merged = { ...old, ...entry, pin: entry.pin || old.pin || '', savedAt: Date.now() };
+        this.save([merged, ...list.filter((x) => x.id !== entry.id)]);
+      },
+      update(id, patch) {
+        this.save(this.list().map((x) => (x.id === id ? { ...x, ...patch } : x)));
+      },
+      remove(id) { this.save(this.list().filter((x) => x.id !== id)); }
+    };
+
+    function updateOrdersCount() {
+      const list = HISTORY.list();
+      const n = list.filter((x) => !invalidOrders.has(x.id) && x.status !== '已取消' && x.status !== '已收货').length;
+      const el = document.getElementById('my-orders-count');
+      el.textContent = String(n);
+      el.hidden = n === 0;
+    }
+
+    function pulseOrdersButton() {
+      const btn = document.getElementById('btn-my-orders');
+      btn.classList.remove('pulse');
+      void btn.offsetWidth;
+      btn.classList.add('pulse');
+    }
+
+    async function showActiveLimitDialog(activeCodes = []) {
+      const codesHtml = activeCodes.length
+        ? `<div class="limit-codes-list">${activeCodes.map((c) => `<span class="limit-code-chip">${esc(c)}</span>`).join('')}</div>`
+        : '';
+      const goOrders = await confirmDialog({
+        title: `已达到同时下单上限（${V2.MAX_ACTIVE_ORDERS} 笔）`,
+        html: `
+          <div class="order-notice warn">
+            每位顾客全站最多同时保留 <b>${V2.MAX_ACTIVE_ORDERS} 笔</b>进行中订单（<b>「已收货」</b>或<b>「已取消」</b>不计入上限）。
+          </div>
+          ${activeCodes.length ? `<div style="font-size:12.5px;color:var(--text-sec);">当前占额订单号：</div>${codesHtml}` : ''}
+          <p class="confirm-tip">您可以前往「我的订单」直接修改或取消「待确认」状态的订单；已收货或取消任意一笔后，下单额度将立即释放。</p>`,
+        okText: '查看我的订单',
+        cancelText: '知道了'
+      });
+      if (goOrders) openMyOrders();
+    }
+
+    async function checkLocalActiveOrderLimit() {
+      // 同步拉取本机所有有效订单最新状态（与后端 409 ACTIVE_ORDER_LIMIT_REACHED 双重保障）
+      const entries = HISTORY.list().filter((e) => !String(e.id).startsWith('prev_'));
+      const activeMap = new Map();
+
+      if (entries.length) {
+        const realTokens = entries.map((e) => e.token);
+        if (realTokens.length) {
+          try {
+            const data = await API.fetchMyOrders(realTokens);
+            (data.items || []).forEach((it) => {
+              if (it.ok && it.order) {
+                myOrders.set(it.order.id, it.order);
+                if (V2.isActiveOrderStatus(it.order.status)) {
+                  activeMap.set(it.order.code, it.order);
+                }
+              }
+            });
+          } catch { /* ignore */ }
+        }
+      }
+
+      return {
+        count: activeMap.size,
+        codes: Array.from(activeMap.keys())
+      };
+    }
+
+    // ==================== 表单、重置、提交新单 & 预览单兼容 ====================
+    function getForm() {
+      return {
+        customerName: document.getElementById('input-customer-name').value,
+        contact: document.getElementById('input-contact').value,
+        remark: document.getElementById('input-remark').value
+      };
+    }
+
+    function setForm(f) {
+      document.getElementById('input-customer-name').value = f.customerName === '匿名客户' ? '' : (f.customerName || '');
+      document.getElementById('input-contact').value = f.contact || '';
+      document.getElementById('input-remark').value = f.remark || '';
+    }
+
+    function validateOrFocus(ev) {
+      if (ev.valid) return true;
+      const firstErr = ev.errors[0];
+      showToast(firstErr.msg, true);
+      const rowEl = document.getElementById(firstErr.field) || document.querySelector(`[data-part-row="${CSS.escape(firstErr.field)}"]`);
+      if (rowEl) {
+        rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        rowEl.classList.remove('error-pulse');
+        void rowEl.offsetWidth;
+        rowEl.classList.add('error-pulse');
+      }
+      return false;
+    }
+
+    function setGenerateBusy(busy, text) {
+      const btn = document.getElementById('btn-generate');
+      generating = busy;
+      btn.disabled = busy;
+      btn.style.opacity = busy ? '0.7' : '';
+      btn.style.cursor = busy ? 'wait' : '';
+      if (busy) btn.textContent = text;
+      else btn.textContent = editing ? '保存修改 →' : '生成配置单 →';
+    }
+
+    function buildCustomerTextForOrder(order, opts = {}) {
+      // 严禁任何后台标号 [1]/[2] 出现在对客文本中！
+      const q = order.quote;
+      if (!q || !Array.isArray(q.lines)) return CALC.formatCustomerText(order, opts);
+      const svcName = order.serviceName || ((catalog.services || []).find((s) => s.id === (order.serviceType || 'ps4_mod')) || {}).name || 'PS4版型手柄改装';
+      const version = Number(order.version) || 1;
+      const versionTag = version > 1
+        ? `（第 ${version} 版 · ${CALC.formatTime(order.customerUpdatedAt || order.updatedAt)} 修改）`
+        : '';
+      const out = [
+        `【海洋手柄工坊 · ${svcName}配置单】`,
+        `配置码：${order.code || '未生成'}${versionTag}`
+      ];
+      if (order.status === '已取消') out.push('⚠ 该订单已取消');
+      if (order.status === '已收货') out.push('✅ 该订单已收货完成');
+      out.push(`客户昵称：${CALC.cleanStr(order.customerName, 40) || '未填写'}`);
+      const contact = CALC.cleanStr(order.contact, 60);
+      if (contact) out.push(`联系方式：${contact}`);
+      if (opts.includePin && order.pin) out.push(`查询码：${order.pin}（凭配置码 + 查询码可在「我的订单」查看 / 修改）`);
+      out.push('--------------------');
+      q.lines.forEach((grp) => {
+        out.push(grp.group);
+        (grp.items || []).forEach((it) => {
+          const priceStr = it.isSelf || it.price == null
+            ? ''
+            : it.isFreeAddon
+              ? '（限时免费）'
+              : it.price > 0 ? `（+¥${it.price}）` : '';
+          out.push(`· ${it.part}：${it.text}${priceStr}`);
+        });
+        out.push('');
+      });
+      const remark = CALC.cleanStr(order.remark, 200);
+      if (remark) {
+        out.push(`特殊备注：${remark}`);
+        out.push('');
+      }
+      out.push('--------------------');
+      out.push(`${q.basePackageName || '基础套餐（2+2）'}：¥${q.basePrice}`);
+      out.push(`加配差价小计：+¥${q.addonTotal}`);
+      const adj = Number(order.adminAdjust);
+      if (Number.isFinite(adj) && adj !== 0) {
+        const cleanAdj = Math.round(adj * 100) / 100;
+        const adjNote = CALC.cleanStr(order.adminAdjustNote, 60);
+        out.push(`工坊调价：${cleanAdj > 0 ? '+' : '-'}¥${Math.abs(cleanAdj)}${adjNote ? `（${adjNote}）` : ''}`);
+        out.push(`最终确认总价：¥${CALC.calcFinalPrice(q.totalPrice, cleanAdj)}`);
+      } else {
+        out.push(`整机预估总价：¥${q.totalPrice}`);
+      }
+      out.push('注：标注「自购」项支持自备配件寄装；如有减配或特殊定制以工坊最终确认单为准。');
+      return out.join('\n');
+    }
+
+    function createPreviewOrderLocal(svc, ev, form) {
+      const now = new Date();
+      const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+      const list = V2.loadLocalPreviewOrders();
+      const seq = String(list.length + 1).padStart(3, '0');
+      const id = V2.genId('prev');
+      const code = `JH-${ymd}-P${seq}`;
+      const pin = String(Math.floor(100000 + Math.random() * 900000));
+      const token = `ptok_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+      const quote = {
+        priceVersion: 'v2-preview',
+        prices: { ...ev.prices },
+        basePackageName: svc.basePackageName || '基础套餐',
+        basePrice: ev.basePrice,
+        addonTotal: ev.addonTotal,
+        totalPrice: ev.totalPrice,
+        lines: ev.lines
+      };
+      const bom = V2.buildBomService(svc, dynState);
+      const order = {
+        id,
+        code,
+        serviceType: svc.id,
+        serviceName: svc.name,
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+        version: 1,
+        status: '待确认',
+        editable: true,
+        stockDeducted: false,
+        customerName: CALC.cleanStr(form.customerName, 40) || '匿名客户',
+        contact: CALC.cleanStr(form.contact, 60),
+        remark: CALC.cleanStr(form.remark, 200),
+        basePrice: ev.basePrice,
+        addonTotal: ev.addonTotal,
+        totalPrice: ev.totalPrice,
+        adminAdjust: 0,
+        adminAdjustNote: '',
+        internalSwitchNote: '',
+        state: V2.dynamicToLegacyState(dynState, svc),
+        v2State: V2.deepClone(dynState),
+        quote,
+        bom,
+        pin,
+        token,
+        isPreviewOrder: true
+      };
+      V2.saveLocalPreviewOrders([order, ...list]);
+      return { order, access: { token, pin } };
+    }
+
+    async function submitNewOrder() {
+      const svc = getActiveService();
+      if (!svc) return;
+      const ev = V2.evaluateService(svc, dynState, getMergedPrices());
+      if (!validateOrFocus(ev)) return;
+
+      const form = getForm();
+      setGenerateBusy(true, '核验中...');
+
+      // 1. 前端 3 笔进行中上限预检（与后端 409 ACTIVE_ORDER_LIMIT_REACHED 双重保障）
+      const activeCheck = await checkLocalActiveOrderLimit(form.contact);
+      if (activeCheck.count >= V2.MAX_ACTIVE_ORDERS) {
+        setGenerateBusy(false);
+        await showActiveLimitDialog(activeCheck.codes);
+        return;
+      }
+
+      setGenerateBusy(true, '生成中...');
+      let data = null;
+      let priceChangedErr = null;
+      let limitReachedErr = null;
+
+      try {
+        const legacyState = V2.dynamicToLegacyState(dynState, svc);
+        data = await API.createOrder({
+          ...form,
+          serviceType: svc.id,
+          state: legacyState,
+          v2State: dynState,
+          priceRevision: activePriceRevision
+        });
+        if (data.reused) showToast('当前配置未变动，已为您打开刚生成的配置单');
+      } catch (err) {
+        if (err && err.status === 409 && err.code === 'ACTIVE_ORDER_LIMIT_REACHED') {
+          limitReachedErr = err;
+        } else if (err && err.status === 409 && err.code === 'PRICE_CHANGED' && err.data && err.data.prices) {
+          priceChangedErr = err;
+        } else {
+          if (err && err.status === 400 && (err.code === 'ITEM_UNAVAILABLE' || err.code === 'SERVICE_UNAVAILABLE' || err.code === 'INVALID_OPTION')) {
+            refreshDynamicCatalog({ silent: true });
+          }
+          showToast((err && err.message) || '生成失败，请稍后再试', true);
+        }
+      } finally {
+        setGenerateBusy(false);
+      }
+
+      if (limitReachedErr) {
+        await showActiveLimitDialog((limitReachedErr.data && limitReachedErr.data.activeCodes) || []);
+        return;
+      }
+
+      if (priceChangedErr) {
+        const oldTotal = ev.totalPrice;
+        applyServerPriceSnapshot(priceChangedErr.data.prices, { silent: true });
+        const freshEv = V2.evaluateService(svc, dynState, getMergedPrices());
+        const delta = freshEv.totalPrice - oldTotal;
+        const deltaBadge = delta === 0 ? '总价不变' : `${delta > 0 ? '+' : '-'}¥${Math.abs(delta)}`;
+        const ok = await confirmDialog({
+          title: '工坊刚刚更新了价格',
+          html: `
+            <p style="font-size:13px;color:var(--text-sec);line-height:1.6;">您浏览页面期间，工坊更新了最新价目表，页面所有价签已自动刷新。</p>
+            <div class="confirm-price">当前配置预估总价 <s>¥${oldTotal}</s> → <b>¥${freshEv.totalPrice}</b>
+              <span class="diff-delta ${delta > 0 ? 'up' : (delta < 0 ? 'down' : '')}">${deltaBadge}</span></div>
+            <p class="confirm-tip">确认按最新报价生成配置单，或点「返回核对」重新查看各项价格。</p>`,
+          okText: '按最新价生成配置单',
+          cancelText: '返回核对'
+        });
+        if (ok) await submitNewOrder();
+        return;
+      }
+
+      if (!data || !data.order) return;
+
+      const access = data.access || {};
+      if (access.token) {
+        HISTORY.upsert({ id: data.order.id, code: data.order.code, status: data.order.status, token: access.token, pin: access.pin || '' });
+        myOrders.set(data.order.id, data.order);
+        pulseOrdersButton();
+      }
+      showOrderModal(data.order, {
+        title: data.order.isPreviewOrder ? '✅ 配置单已生成（动态目录预览单）' : '✅ 配置单已生成（已同步至海洋手柄工坊）',
+        token: access.token,
+        pin: access.pin
+      });
+    }
+
+    document.getElementById('btn-generate').addEventListener('click', async () => {
+      if (generating) return;
+      if (editing) await saveEdit();
+      else await submitNewOrder();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      const svc = getActiveService();
+      if (!svc) return;
+      if (editing) {
+        dynState = V2.ensureDynState(editing.order.v2State || editing.order.state, svc);
+        setForm(editing.order);
+        renderConfiguratorFull();
+        showToast(`已恢复为 ${editing.order.code} 的原配置`);
+        return;
+      }
+      dynState = V2.createDefaultState(svc);
+      setForm({ customerName: '', contact: '', remark: '' });
+      renderConfiguratorFull();
+      showToast('已重置为基础套餐标配');
+    });
+
+    // ==================== 订单详情弹窗 + 5 步进度条（含已收货） ====================
+    function finalPriceOf(o) {
+      return CALC.calcFinalPrice(o.totalPrice, o.adminAdjust);
+    }
+
+    function statusLabel(o) {
+      if (o.status === '待确认') return o.editable ? '待工坊确认' : '工坊处理中';
+      return o.status;
+    }
+
+    function statusCls(o) {
+      return {
+        待确认: 'st-pending',
+        已锁单备料: 'st-locked',
+        装机中: 'st-building',
+        已发货: 'st-shipped',
+        已收货: 'st-received',
+        已取消: 'st-cancelled'
+      }[o.status] || 'st-pending';
+    }
+
+    function progressHtml(o) {
+      if (o.status === '已取消') return '<div class="progress-cancelled">该订单已取消（已释放下单额度）</div>';
+      const steps = window.JH_CONFIG.progressSteps || ['待确认', '已锁单备料', '装机中', '已发货', '已收货'];
+      const idx = Math.max(0, steps.indexOf(o.status));
+      return `<ol class="progress-steps">${steps.map((st, i) => `
+        <li class="${i < idx ? 'done' : (i === idx ? 'current' : '')}">
+          <span class="dot"></span><span class="lbl">${esc(st === '待确认' ? '待确认' : st)}</span>
+        </li>`).join('')}</ol>`;
+    }
+
+    function adjustText(o) {
+      const adj = Number(o.adminAdjust) || 0;
+      if (!adj) return '';
+      return `${adj > 0 ? '+' : '-'}¥${Math.abs(adj)}${o.adminAdjustNote ? `（${o.adminAdjustNote}）` : ''}`;
+    }
+
+    function privateLinkOf(token) {
+      return `${location.href.split('#')[0]}#order=${encodeURIComponent(token)}`;
+    }
+
+    async function copyText(text, okMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast(okMsg);
+    }
+
+    function showOrderModal(order, { title, token, pin, notice } = {}) {
+      const entry = HISTORY.get(order.id) || {};
+      token = token || entry.token || order.token || '';
+      pin = pin || entry.pin || order.pin || '';
+      modalCtx = { order, token, pin };
+      lastGeneratedOrder = { ...order, pin };
+
+      document.getElementById('modal-title').textContent = title || `订单详情 · ${order.code}`;
+      document.getElementById('modal-code').textContent = order.code;
+      const verEl = document.getElementById('modal-ver');
+      const ver = Number(order.version) || 1;
+      const showVer = ver > 1 && order.status !== '已取消';
+      verEl.hidden = !showVer;
+      verEl.textContent = showVer ? `第 ${ver} 版 · ${CALC.formatTime(order.customerUpdatedAt || order.updatedAt)} 修改` : '';
+      const adj = Number(order.adminAdjust) || 0;
+      document.getElementById('modal-price-lbl').textContent = adj ? '工坊确认价' : '预估总价';
+      document.getElementById('modal-price').textContent = `¥${adj ? finalPriceOf(order) : order.totalPrice}`;
+      document.getElementById('modal-progress').innerHTML = progressHtml(order);
+
+      let note = notice || '';
+      let noteCls = notice ? 'warn' : '';
+      if (!note) {
+        if (order.status === '已取消') {
+          note = '该订单已取消，下单额度已释放；如需再次定制请重新生成配置单。';
+          noteCls = 'muted';
+        } else if (order.status === '已收货') {
+          note = '该订单已收货完成，感谢支持海洋手柄工坊！本单不再占用您的 3 笔进行中订单额度。';
+          noteCls = 'info';
+        } else if (!order.editable) {
+          note = '工坊已锁单备料，配置不能再修改；如需调整请直接联系客服。';
+          noteCls = 'locked';
+        } else if (adj) {
+          note = `工坊已为本单调价 ${adjustText(order)}。修改配置后调价会保留，工坊会重新核对并与您确认最终价格。`;
+          noteCls = 'info';
+        } else {
+          note = '当前为「待工坊确认」状态，在工坊锁单前您可以随时修改配置或取消订单（修改原单不占新额度）。';
+          noteCls = 'info';
+        }
+      }
+      const noticeEl = document.getElementById('modal-notice');
+      noticeEl.hidden = !note;
+      noticeEl.className = `order-notice ${noteCls}`;
+      noticeEl.textContent = note;
+
+      const accessEl = document.getElementById('modal-access');
+      accessEl.hidden = !(pin && token);
+      document.getElementById('modal-pin').textContent = pin || '------';
+
+      const modalTextEl = document.getElementById('modal-text');
+      modalTextEl.value = buildCustomerTextForOrder({ ...order, pin }, { includePin: true });
+      modalTextEl.scrollTop = 0;
+      document.getElementById('modal-img-wrap').style.display = 'none';
+      const canAct = Boolean(order.editable && token);
+      document.getElementById('btn-modal-edit').hidden = !canAct;
+      document.getElementById('btn-modal-cancel').hidden = !canAct;
+      const modalEl = document.getElementById('result-modal');
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      modalEl.classList.add('open');
+      modalEl.scrollTop = 0;
+      modalEl.querySelectorAll('.modal-card, .modal-body').forEach((el) => { el.scrollTop = 0; });
+      requestAnimationFrame(() => {
+        modalEl.scrollTop = 0;
+        modalEl.querySelectorAll('.modal-card, .modal-body').forEach((el) => { el.scrollTop = 0; });
+        modalTextEl.scrollTop = 0;
+      });
+    }
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      document.getElementById('result-modal').classList.remove('open');
+    });
+    document.getElementById('result-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'result-modal') e.target.classList.remove('open');
+    });
+    document.getElementById('btn-copy-pin').addEventListener('click', () => {
+      if (modalCtx && modalCtx.pin) copyText(`配置码：${modalCtx.order.code}  查询码：${modalCtx.pin}`, '配置码与查询码已复制，请妥善保存');
+    });
+    document.getElementById('btn-copy-link').addEventListener('click', () => {
+      if (modalCtx && modalCtx.token) copyText(privateLinkOf(modalCtx.token), '私密链接已复制：打开即可查看 / 修改订单（请勿转发他人）');
+    });
+    document.getElementById('btn-copy-text').addEventListener('click', () => {
+      copyText(document.getElementById('modal-text').value, '配置文字已复制，直接粘贴发给客服即可！');
+    });
+    document.getElementById('btn-modal-edit').addEventListener('click', () => {
+      if (modalCtx) enterEdit(modalCtx.order, modalCtx.token, modalCtx.pin);
+    });
+    document.getElementById('btn-modal-cancel').addEventListener('click', async () => {
+      if (!modalCtx) return;
+      const updated = await cancelOrderFlow(modalCtx.order, modalCtx.token);
+      if (updated) showOrderModal(updated, { title: `订单已取消 · ${updated.code}` });
+    });
+
+    // ==================== Canvas 长图生成（严禁包含任何后台标号） ====================
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const str = String(text || '');
+      if (!str) return [''];
+      const lines = [];
+      let cur = '';
+      for (const ch of str) {
+        const test = cur + ch;
+        if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+          lines.push(cur);
+          cur = ch;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    document.getElementById('btn-save-img').addEventListener('click', () => {
+      if (!lastGeneratedOrder) return;
+      const ev = (lastGeneratedOrder.quote && Array.isArray(lastGeneratedOrder.quote.lines))
+        ? lastGeneratedOrder.quote
+        : CALC.quoteOf(lastGeneratedOrder);
+      const scale = 2;
+      const W = 720;
+      const pad = 24;
+      const textMaxW = W - pad * 2 - 195;
+      const remarkMaxW = W - pad * 2 - 76;
+
+      const measureCanvas = document.createElement('canvas');
+      const mctx = measureCanvas.getContext('2d');
+      let bodyHeight = 0;
+
+      const wrappedGroups = (ev.lines || []).map((grp) => {
+        bodyHeight += 28;
+        const wrappedItems = (grp.items || []).map((it) => {
+          mctx.font = '500 13.5px "PingFang SC", sans-serif';
+          const wLines = wrapCanvasLines(mctx, it.text, textMaxW);
+          const rowH = Math.max(30, wLines.length * 21 + 9);
+          bodyHeight += rowH;
+          return { ...it, wLines, rowH };
+        });
+        bodyHeight += 8;
+        return { group: grp.group, items: wrappedItems };
+      });
+
+      const hasRemark = Boolean(lastGeneratedOrder.remark);
+      let remarkLines = [];
+      let remarkBoxH = 0;
+      if (hasRemark) {
+        mctx.font = '600 12.5px "PingFang SC", sans-serif';
+        remarkLines = wrapCanvasLines(mctx, `备注：${lastGeneratedOrder.remark}`, remarkMaxW);
+        remarkBoxH = Math.max(42, remarkLines.length * 20 + 20);
+        bodyHeight += remarkBoxH + 16;
+      }
+
+      const H = 175 + bodyHeight + 100 + (lastGeneratedOrder.pin ? 22 : 0);
+      const canvas = document.createElement('canvas');
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = '#edf5fc';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#ffffff';
+      roundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#d9e6f3';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.save();
+      roundRect(ctx, pad, pad, W - pad * 2, 108, 16);
+      ctx.clip();
+      const grad = ctx.createLinearGradient(pad, pad, W - pad, pad + 108);
+      grad.addColorStop(0, '#028be1');
+      grad.addColorStop(1, '#0169b0');
+      ctx.fillStyle = grad;
+      ctx.fillRect(pad, pad, W - pad * 2, 108);
+      ctx.restore();
+
+      const svcName = lastGeneratedOrder.serviceName || 'PS4版型手柄改装';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 22px "PingFang SC", sans-serif';
+      ctx.fillText(`海洋手柄工坊 · ${svcName}`, pad + 26, pad + 44);
+      ctx.font = '500 13.5px "PingFang SC", sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      const safeName = String(lastGeneratedOrder.customerName || '').slice(0, 22);
+      const imgVer = Number(lastGeneratedOrder.version) || 1;
+      ctx.fillText(`配置码：${lastGeneratedOrder.code}${imgVer > 1 ? `（第${imgVer}版）` : ''}    客户：${safeName}`, pad + 26, pad + 76);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = '600 12px "PingFang SC", sans-serif';
+      const imgAdj = Number(lastGeneratedOrder.adminAdjust) || 0;
+      ctx.fillText(imgAdj ? '工坊确认价' : '预估总价', W - pad - 26, pad + 38);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 32px "SF Pro Display", "PingFang SC", sans-serif';
+      ctx.fillText(`¥${imgAdj ? CALC.calcFinalPrice(ev.totalPrice, imgAdj) : ev.totalPrice}`, W - pad - 26, pad + 78);
+      ctx.textAlign = 'left';
+
+      let curY = pad + 140;
+      wrappedGroups.forEach((grp) => {
+        ctx.fillStyle = '#028be1';
+        ctx.fillRect(pad + 26, curY - 13, 4, 15);
+        ctx.fillStyle = '#0e2a4c';
+        ctx.font = '700 15px "PingFang SC", sans-serif';
+        ctx.fillText(grp.group, pad + 38, curY);
+        curY += 28;
+        grp.items.forEach((it) => {
+          ctx.fillStyle = '#768da4';
+          ctx.font = '600 13px "PingFang SC", sans-serif';
+          ctx.fillText(it.part, pad + 38, curY);
+          ctx.fillStyle = '#182d46';
+          ctx.font = '500 13.5px "PingFang SC", sans-serif';
+          it.wLines.forEach((ln, idx) => ctx.fillText(ln, pad + 105, curY + idx * 21));
+          ctx.textAlign = 'right';
+          if (it.isSelf) {
+            ctx.fillStyle = '#0b73c2';
+            ctx.font = '700 12.5px "PingFang SC", sans-serif';
+            ctx.fillText('自购', W - pad - 26, curY);
+          } else if (it.isFreeAddon) {
+            ctx.fillStyle = '#059669';
+            ctx.font = '700 12.5px "PingFang SC", sans-serif';
+            ctx.fillText('限时免费', W - pad - 26, curY);
+          } else if (it.price > 0) {
+            ctx.fillStyle = '#0280d4';
+            ctx.font = '700 13.5px "PingFang SC", sans-serif';
+            ctx.fillText(`+¥${it.price}`, W - pad - 26, curY);
+          } else if (it.price != null) {
+            ctx.fillStyle = '#8ea3b8';
+            ctx.font = '500 12px "PingFang SC", sans-serif';
+            ctx.fillText('标配', W - pad - 26, curY);
+          }
+          ctx.textAlign = 'left';
+          curY += it.rowH;
+        });
+        curY += 8;
+      });
+
+      if (hasRemark) {
+        ctx.fillStyle = '#f5f9fd';
+        roundRect(ctx, pad + 26, curY - 12, W - pad * 2 - 52, remarkBoxH, 8);
+        ctx.fill();
+        ctx.fillStyle = '#0e2a4c';
+        ctx.font = '600 12.5px "PingFang SC", sans-serif';
+        remarkLines.forEach((ln, idx) => ctx.fillText(ln, pad + 38, curY + 11 + idx * 20));
+        curY += remarkBoxH + 14;
+      }
+
+      ctx.strokeStyle = '#e6eff8';
+      ctx.beginPath();
+      ctx.moveTo(pad + 26, curY);
+      ctx.lineTo(W - pad - 26, curY);
+      ctx.stroke();
+      ctx.fillStyle = '#5c748e';
+      ctx.font = '500 12.5px "PingFang SC", sans-serif';
+      ctx.fillText(`基础套餐 ¥${ev.basePrice}  +  加配差价 ¥${ev.addonTotal}  =  预估总价 ¥${ev.totalPrice}`, pad + 26, curY + 28);
+      ctx.fillStyle = '#8ea3b8';
+      ctx.font = '400 11.5px "PingFang SC", sans-serif';
+      ctx.fillText('海洋手柄工坊 · 请将此配置图或配置码发给客服确认出单', pad + 26, curY + 52);
+      if (lastGeneratedOrder.pin) {
+        ctx.fillStyle = '#0280d4';
+        ctx.font = '600 12px "PingFang SC", sans-serif';
+        ctx.fillText(`查询码：${lastGeneratedOrder.pin} · 凭配置码 + 查询码可在「我的订单」查看 / 修改`, pad + 26, curY + 74);
+      }
+
+      const dataUrl = canvas.toDataURL('image/png');
+      const imgPreview = document.getElementById('modal-img-preview');
+      const imgWrap = document.getElementById('modal-img-wrap');
+      imgPreview.src = dataUrl;
+      imgWrap.style.display = 'flex';
+      setTimeout(() => imgWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+
+      if (!/MicroMessenger/i.test(navigator.userAgent || '')) {
+        const link = document.createElement('a');
+        link.download = `${lastGeneratedOrder.code}_配置单.png`;
+        link.href = dataUrl;
+        link.click();
+        showToast('配置图已生成并开始下载（手机亦可长按图片保存）');
+      } else {
+        showToast('配置图已生成，请长按图片保存或直接转发！');
+      }
+    });
+
+    // ==================== 修改模式（不占新额度） ====================
+    function formChanges(order) {
+      const f = getForm();
+      const changes = [];
+      const name = CALC.cleanStr(f.customerName, 40) || '匿名客户';
+      if (name !== (order.customerName || '匿名客户')) changes.push({ part: '昵称', before: order.customerName || '（空）', after: name });
+      const contact = CALC.cleanStr(f.contact, 60);
+      if (contact !== (order.contact || '')) changes.push({ part: '联系方式', before: order.contact || '（空）', after: contact || '（空）' });
+      const remark = CALC.cleanStr(f.remark, 200);
+      if (remark !== (order.remark || '')) changes.push({ part: '特殊备注', before: order.remark || '（空）', after: remark || '（空）' });
+      return changes;
+    }
+
+    function isEditDirty() {
+      if (!editing) return false;
+      const svc = getActiveService();
+      if (!svc) return false;
+      const oldDyn = V2.ensureDynState(editing.order.v2State || editing.order.state, svc);
+      return JSON.stringify(oldDyn) !== JSON.stringify(dynState) || formChanges(editing.order).length > 0;
+    }
+
+    async function enterEdit(order, token, pin) {
+      if (!order.editable) {
+        showToast('工坊已锁单，该订单不能再修改', true);
+        return;
+      }
+      const targetSvcId = order.serviceType || 'ps4_mod';
+      const targetSvc = (catalog.services || []).find((s) => s.id === targetSvcId && s.enabled !== false);
+      if (!targetSvc) {
+        showToast('该订单对应的服务板块暂不可编辑', true);
+        return;
+      }
+      const before = editing ? editing.before : { state: dynState ? V2.deepClone(dynState) : null, form: getForm(), serviceId: activeServiceId };
+      editing = { order, token, pin, before };
+      activeServiceId = targetSvc.id;
+      const rec = V2.reconcileStateWithService(targetSvc, order.v2State || order.state);
+      dynState = rec.state;
+      location.hash = `#/service/${encodeURIComponent(targetSvc.id)}`;
+      applyViewVisibility();
+      setForm(order);
+      renderConfiguratorFull();
+      document.getElementById('result-modal').classList.remove('open');
+      document.getElementById('orders-modal').classList.remove('open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (rec.pruned.length > 0) {
+        showToast(`已载入 ${order.code}（部分已下架旧选项已自动更新，请核对后保存）`);
+      } else {
+        showToast(`已载入 ${order.code}，调整后点底部「保存修改」`);
+      }
+    }
+
+    function exitEdit({ restore = true } = {}) {
+      if (!editing) return;
+      const before = editing.before;
+      editing = null;
+      const svc = getActiveService();
+      if (restore && before.state && svc && before.serviceId === svc.id) {
+        dynState = V2.deepClone(before.state);
+        setForm(before.form || { customerName: '', contact: '', remark: '' });
+      } else if (svc) {
+        dynState = V2.createDefaultState(svc);
+        setForm({ customerName: '', contact: '', remark: '' });
+      }
+      if (svc) renderConfiguratorFull();
+    }
+
+    function renderEditChrome(ev) {
+      const on = Boolean(editing);
+      document.getElementById('edit-banner').hidden = !on;
+      document.getElementById('edit-strip').hidden = !on;
+      document.body.classList.toggle('is-editing', on);
+      document.getElementById('btn-reset').textContent = on ? '恢复原单' : '重置选配';
+      if (!generating) document.getElementById('btn-generate').textContent = on ? '保存修改 →' : '生成配置单 →';
+      if (!on) return;
+      const o = editing.order;
+      document.getElementById('edit-banner-code').textContent = o.code;
+      document.getElementById('edit-banner-ver').textContent = `当前第 ${Number(o.version) || 1} 版`;
+      document.getElementById('edit-strip-code').textContent = o.code;
+      document.getElementById('edit-strip-old').textContent = `¥${o.totalPrice}`;
+      document.getElementById('edit-strip-new').textContent = `¥${ev.totalPrice}`;
+      const delta = ev.totalPrice - o.totalPrice;
+      const dEl = document.getElementById('edit-strip-delta');
+      if (ev.reusedOldPricing) {
+        dEl.textContent = '（未改配置 · 沿用下单原价）';
+        dEl.className = 'edit-strip-delta';
+      } else {
+        dEl.textContent = delta === 0 ? '（按最新价 · 总价不变）' : `（按最新价 ${delta > 0 ? '+' : '-'}¥${Math.abs(delta)}）`;
+        dEl.className = `edit-strip-delta ${delta > 0 ? 'up' : (delta < 0 ? 'down' : '')}`;
+      }
+    }
+
+    document.getElementById('btn-edit-discard').addEventListener('click', async () => {
+      if (!editing) return;
+      if (isEditDirty()) {
+        const ok = await confirmDialog({
+          title: '放弃本次修改？',
+          html: `<p>对 <b>${esc(editing.order.code)}</b> 的改动不会保存，订单保持原样。</p>`,
+          okText: '放弃修改',
+          cancelText: '继续修改',
+          danger: true
+        });
+        if (!ok) return;
+      }
+      const code = editing.order.code;
+      exitEdit({ restore: true });
+      showToast(`已退出修改，${code} 保持原样`);
+    });
+
+    function diffListHtml(items) {
+      return `<ul class="diff-list">${items.map((d) => {
+        const delta = (d.priceAfter || 0) - (d.priceBefore || 0);
+        const deltaTxt = delta ? `<span class="diff-delta ${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '+' : '-'}¥${Math.abs(delta)}</span>` : '';
+        return `<li><span class="diff-part">${esc(d.part)}</span>
+          <span class="diff-change"><s>${esc(d.before)}</s><span class="diff-arrow">→</span><b>${esc(d.after)}</b></span>${deltaTxt}</li>`;
+      }).join('')}</ul>`;
+    }
+
+    async function saveEdit() {
+      const svc = getActiveService();
+      const ev = evaluateCurrent();
+      if (!svc || !ev || !validateOrFocus(ev)) return;
+      const ctx = editing;
+      const o = ctx.order;
+      const oldP = V2.buildMergedPriceMap(catalog, orderOldPrices(o));
+      const newP = ev.reusedOldPricing ? oldP : getMergedPrices();
+      const oldDyn = V2.ensureDynState(o.v2State || o.state, svc);
+      const configDiff = V2.diffDynamicStates(svc, oldDyn, dynState, oldP, newP);
+      const infoDiff = formChanges(o);
+      if (!configDiff.length && !infoDiff.length) {
+        showToast('配置和信息都没有改动，无需保存');
+        return;
+      }
+      const delta = ev.totalPrice - o.totalPrice;
+      const priceBasisNote = ev.reusedOldPricing
+        ? '<div class="order-notice info">本次仅调整了外观颜色或备注信息（未变更配置项），继续沿用您下单时的原价格。</div>'
+        : '<div class="order-notice info">本次修改了配置项，已按工坊当前最新价目表为您重新计价。</div>';
+      const html = `
+        ${diffListHtml([...configDiff, ...infoDiff])}
+        <div class="confirm-price">预估总价 <s>¥${o.totalPrice}</s> → <b>¥${ev.totalPrice}</b>
+          <span class="diff-delta ${delta > 0 ? 'up' : (delta < 0 ? 'down' : '')}">${delta === 0 ? '价格不变' : `${delta > 0 ? '+' : '-'}¥${Math.abs(delta)}`}</span></div>
+        ${priceBasisNote}
+        <p class="confirm-tip">保存后单号仍为 <b>${esc(o.code)}</b>，版本更新为第 ${(Number(o.version) || 1) + 1} 版（修改原单不占新下单额度）。</p>`;
+      const ok = await confirmDialog({ title: `确认保存对 ${o.code} 的修改？`, html, okText: '确认保存' });
+      if (!ok || editing !== ctx) return;
+
+      setGenerateBusy(true, '保存中...');
+      let saved = null;
+      try {
+        const data = await API.updateMyOrder(o.id, {
+          token: ctx.token,
+          expectVersion: o.version,
+          priceRevision: activePriceRevision,
+          ...getForm(),
+          state: V2.dynamicToLegacyState(dynState, svc),
+          v2State: dynState
+        });
+        saved = data.order;
+      } catch (err) {
+        setGenerateBusy(false);
+        if (err && err.status === 409 && err.code === 'PRICE_CHANGED' && err.data && err.data.prices) {
+          applyServerPriceSnapshot(err.data.prices, { silent: true });
+          showToast('工坊刚刚更新了价格，页面已刷新最新报价，请核对后再次保存修改', true);
+        } else {
+          if (err && err.status === 400 && (err.code === 'ITEM_UNAVAILABLE' || err.code === 'SERVICE_UNAVAILABLE' || err.code === 'INVALID_OPTION')) {
+            refreshDynamicCatalog({ silent: true });
+          }
+          showToast((err && err.message) || '修改保存失败', true);
+        }
+        return;
+      }
+      setGenerateBusy(false);
+
+      HISTORY.update(saved.id, { code: saved.code, status: saved.status });
+      myOrders.set(saved.id, saved);
+      exitEdit({ restore: false });
+      showOrderModal(saved, { title: `✅ 修改已保存（第 ${saved.version} 版）`, token: ctx.token, pin: ctx.pin });
+      showToast('修改已保存，工坊会收到修改提醒');
+    }
+
+    async function cancelOrderFlow(order, token) {
+      const ok = await confirmDialog({
+        title: `取消订单 ${order.code}？`,
+        html: '<p>取消后工坊不会再为该订单备料，同时<b>立即释放 1 笔下单额度</b>；此操作无法撤销。</p>',
+        okText: '确认取消订单',
+        cancelText: '不取消',
+        danger: true
+      });
+      if (!ok) return null;
+
+      if (order.isPreviewOrder) {
+        const list = V2.loadLocalPreviewOrders();
+        const updated = { ...order, status: '已取消', editable: false, updatedAt: new Date().toISOString() };
+        V2.saveLocalPreviewOrders(list.map((x) => (x.id === order.id ? updated : x)));
+        myOrders.set(order.id, updated);
+        if (editing && editing.order.id === order.id) exitEdit({ restore: true });
+        showToast(`订单 ${order.code} 已取消`);
+        return updated;
+      }
+
+      try {
+        const data = await API.cancelMyOrder(order.id, { token, expectVersion: order.version });
+        if (editing && editing.order.id === order.id) exitEdit({ restore: true });
+        if (data && data.order) HISTORY.update(order.id, { status: data.order.status });
+        showToast(`订单 ${order.code} 已取消`);
+        return data.order;
+      } catch (err) {
+        showToast((err && err.message) || '取消失败', true);
+        return null;
+      }
+    }
+
+    // ==================== 我的订单弹窗 ====================
+    async function openMyOrders() {
+      const ordersModal = document.getElementById('orders-modal');
+      ordersModal.classList.add('open');
+      ordersModal.scrollTop = 0;
+      ordersModal.querySelectorAll('.modal-card, .modal-body').forEach((el) => { el.scrollTop = 0; });
+      renderMyOrders(true);
+      await syncMyOrders();
+    }
+
+    async function syncMyOrders() {
+      const rawEntries = HISTORY.list();
+      if (rawEntries.some((e) => String(e.id).startsWith('prev_'))) {
+        HISTORY.save(rawEntries.filter((e) => !String(e.id).startsWith('prev_')));
+      }
+      const entries = HISTORY.list();
+      if (!entries.length) {
+        renderMyOrders(false);
+        return;
+      }
+
+      const realEntries = entries;
+      if (realEntries.length) {
+        try {
+          const data = await API.fetchMyOrders(realEntries.map((e) => e.token));
+          (data.items || []).forEach((item) => {
+            const e = realEntries.find((x) => x.token === item.token);
+            if (!e) return;
+            if (item.ok && item.order) {
+              myOrders.set(e.id, item.order);
+              invalidOrders.delete(e.id);
+              const patch = { code: item.order.code, status: item.order.status };
+              if (item.pin) patch.pin = item.pin;
+              HISTORY.update(e.id, patch);
+            } else {
+              myOrders.delete(e.id);
+              invalidOrders.add(e.id);
+              updateOrdersCount();
+            }
+          });
+        } catch (err) {
+          const listEl = document.getElementById('my-orders-list');
+          listEl.innerHTML = `<div class="orders-empty">订单状态同步失败：${esc(err.message || '网络异常')}<br><button type="button" class="btn-secondary compact-btn" id="btn-orders-retry">重试</button></div>`;
+          document.getElementById('btn-orders-retry').addEventListener('click', syncMyOrders);
+          return;
+        }
+      }
+
+      const sig = JSON.stringify(entries.map((e) => [e.id, invalidOrders.has(e.id), myOrders.get(e.id) || null, editing && editing.order.id]));
+      if (sig !== lastOrdersSig || document.querySelector('#my-orders-list .mo-card.loading')) {
+        lastOrdersSig = sig;
+        renderMyOrders(false);
+      }
+    }
+
+    function orderSummary(o) {
+      if (o.quote && Array.isArray(o.quote.lines)) {
+        const picked = [];
+        o.quote.lines.forEach((g) => (g.items || []).forEach((it) => {
+          if (it.price > 0 || it.isSelf || it.isFreeAddon) picked.push(it.text);
+        }));
+        if (!picked.length) return '基础套餐标配';
+        return `加配 ${picked.length} 项 · ${picked.slice(0, 2).join('、')}${picked.length > 2 ? ' 等' : ''}`;
+      }
+      const ev = CALC.evaluate(o.state);
+      if (!ev.addons.length && !ev.selfItems.length) return '基础套餐标配';
+      const names = ev.addons.map((a) => a.label.replace(/^[^：]+：/, ''));
+      const all = [...names, ...ev.selfItems.map((x) => `${x}（自购）`)];
+      return `加配 ${all.length} 项 · ${all.slice(0, 3).join('、')}${all.length > 3 ? ' 等' : ''}`;
+    }
+
+    function renderMyOrders(loading) {
+      const listEl = document.getElementById('my-orders-list');
+      const entries = HISTORY.list();
+      if (!entries.length) {
+        listEl.innerHTML = '<div class="orders-empty">本机还没有订单记录<br><span>生成配置单后会自动保存在这里；换了设备可用下方「找回订单」</span></div>';
+        return;
+      }
+      const activeCount = entries.filter((e) => {
+        const o = myOrders.get(e.id);
+        return o && V2.isActiveOrderStatus(o.status);
+      }).length;
+      const quotaBanner = `<div class="order-notice ${activeCount >= V2.MAX_ACTIVE_ORDERS ? 'warn' : 'info'}" style="margin-bottom:2px;">当前进行中订单：<b>${activeCount} / ${V2.MAX_ACTIVE_ORDERS} 笔</b>（已收货或已取消自动释放额度）</div>`;
+
+      listEl.innerHTML = quotaBanner + entries.map((e) => {
+        const o = myOrders.get(e.id);
+        if (invalidOrders.has(e.id)) {
+          return `<div class="mo-card invalid" data-id="${esc(e.id)}">
+            <div class="mo-top"><span class="mo-code">${esc(e.code || '未知订单')}</span><span class="mo-status st-cancelled">已失效</span></div>
+            <div class="mo-meta">订单不存在或已被删除；可用下方「配置码 + 查询码」找回</div>
+            <div class="mo-actions"><button type="button" class="mo-btn" data-act="remove">移除记录</button></div>
+          </div>`;
+        }
+        if (!o) {
+          return `<div class="mo-card loading" data-id="${esc(e.id)}">
+            <div class="mo-top"><span class="mo-code">${esc(e.code || '')}</span><span class="mo-status">${loading ? '同步中…' : '—'}</span></div>
+          </div>`;
+        }
+        const ver = Number(o.version) || 1;
+        const showVer = ver > 1 && o.status !== '已取消';
+        const adj = Number(o.adminAdjust) || 0;
+        const isEditingThis = editing && editing.order.id === o.id;
+        return `<div class="mo-card ${isEditingThis ? 'editing' : ''}" data-id="${esc(o.id)}">
+          <div class="mo-top">
+            <span class="mo-code">${esc(o.code)}${showVer ? `<span class="mo-ver">第 ${ver} 版</span>` : ''}</span>
+            <span class="mo-status ${statusCls(o)}">${esc(statusLabel(o))}</span>
+          </div>
+          <div class="mo-meta">下单 ${esc(CALC.formatTime(o.createdAt))}${showVer ? ` · 最近修改 ${esc(CALC.formatTime(o.customerUpdatedAt || o.updatedAt))}` : ''} · ${esc(o.customerName || '匿名客户')}</div>
+          <div class="mo-summary">${esc(orderSummary(o))}</div>
+          <div class="mo-bottom">
+            <span class="mo-price">¥${adj ? finalPriceOf(o) : o.totalPrice}<small>${adj ? '工坊确认价' : '预估总价'}</small></span>
+            <span class="mo-lock ${o.editable ? 'open' : ''}">${o.status === '已取消' ? '已取消' : (o.status === '已收货' ? '已完成' : (o.editable ? (isEditingThis ? '正在修改' : '可修改') : '已锁单 · 仅可查看'))}</span>
+          </div>
+          <div class="mo-actions">
+            <button type="button" class="mo-btn" data-act="view">查看详情</button>
+            ${o.editable ? `<button type="button" class="mo-btn primary" data-act="edit">${isEditingThis ? '继续修改' : '修改配置'}</button>
+            <button type="button" class="mo-btn danger" data-act="cancel">取消订单</button>` : ''}
+            <button type="button" class="mo-btn" data-act="link">复制私密链接</button>
+            <button type="button" class="mo-btn subtle" data-act="remove">从本机移除</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('my-orders-list').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const card = btn.closest('[data-id]');
+      const id = card && card.getAttribute('data-id');
+      const entry = HISTORY.get(id);
+      const o = myOrders.get(id);
+      const act = btn.getAttribute('data-act');
+      if (act === 'remove') {
+        const ok = await confirmDialog({
+          title: '从本机移除这条记录？',
+          html: `<p>只是从本浏览器的「我的订单」中移除，<b>不会取消订单</b>；之后仍可凭配置码 + 查询码找回。</p>`,
+          okText: '移除'
+        });
+        if (!ok) return;
+        HISTORY.remove(id);
+        myOrders.delete(id);
+        invalidOrders.delete(id);
+        renderMyOrders(false);
+        return;
+      }
+      if (!o || !entry) return;
+      if (act === 'view') showOrderModal(o, { token: entry.token, pin: entry.pin });
+      if (act === 'edit') enterEdit(o, entry.token, entry.pin);
+      if (act === 'link') copyText(privateLinkOf(entry.token), '私密链接已复制：打开即可查看 / 修改订单');
+      if (act === 'cancel') {
+        const updated = await cancelOrderFlow(o, entry.token);
+        if (updated) myOrders.set(id, updated);
+        renderMyOrders(false);
+      }
+    });
+
+    document.getElementById('btn-my-orders').addEventListener('click', openMyOrders);
+    document.getElementById('btn-close-orders').addEventListener('click', () => {
+      document.getElementById('orders-modal').classList.remove('open');
+    });
+    document.getElementById('orders-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'orders-modal') e.target.classList.remove('open');
+    });
+
+    document.getElementById('btn-lookup').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const code = document.getElementById('lookup-code').value.trim().toUpperCase();
+      const pin = document.getElementById('lookup-pin').value.trim();
+      if (!/^JH-\d{8}-P?\d{3,}$/.test(code)) {
+        showToast('请输入正确的配置码，如 JH-20261220-001', true);
+        return;
+      }
+      if (!/^\d{6}$/.test(pin)) {
+        showToast('查询码为 6 位数字', true);
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const data = await API.lookupOrder(code, pin);
+        HISTORY.upsert({ id: data.order.id, code: data.order.code, status: data.order.status, token: data.access.token, pin: data.access.pin || pin });
+        myOrders.set(data.order.id, data.order);
+        invalidOrders.delete(data.order.id);
+        document.getElementById('lookup-code').value = '';
+        document.getElementById('lookup-pin').value = '';
+        renderMyOrders(false);
+        showToast(`已找回订单 ${data.order.code}`);
+      } catch (err) {
+        showToast((err && err.message) || '找回失败，请稍后再试', true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    document.getElementById('lookup-pin').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('btn-lookup').click();
+    });
+
+    // ==================== 私密链接直达（不被 L1 首屏拦截） ====================
+    async function handlePrivateLink() {
+      const m = location.hash.match(/(?:^#|&)order=([^&]+)/);
+      if (!m) return;
+      let token = '';
+      try { token = decodeURIComponent(m[1]); } catch { token = ''; }
+      history.replaceState(null, '', location.href.split('#')[0] + '#/');
+      if (!token) return;
+
+      try {
+        const data = await API.fetchMyOrders([token]);
+        const item = data.items && data.items[0];
+        if (!item || !item.ok) {
+          showToast('链接已失效：订单不存在或已被删除', true);
+          return;
+        }
+        HISTORY.upsert({ id: item.order.id, code: item.order.code, status: item.order.status, token, pin: item.pin || '' });
+        showOrderModal(item.order, { title: `订单详情 · ${item.order.code}`, token, pin: item.pin });
+      } catch (err) {
+        showToast((err && err.message) || '订单加载失败，请稍后再试', true);
+      }
+    }
+
+    // Escape 关闭弹窗
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (document.getElementById('confirm-modal').classList.contains('open')) {
+        document.getElementById('btn-confirm-x').click();
+        return;
+      }
+      document.getElementById('result-modal').classList.remove('open');
+      document.getElementById('media-modal').classList.remove('open');
+      document.getElementById('orders-modal').classList.remove('open');
+    });
+
+    // 隐藏的 5 连击进入管理后台（首屏与选配页底部均保留）
+    ['studio-copyright', 'studio-copyright-home'].forEach((elId) => {
+      let clicks = 0;
+      let timer = null;
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.addEventListener('mousedown', (e) => e.preventDefault());
+      el.addEventListener('click', () => {
+        clicks += 1;
+        clearTimeout(timer);
+        if (clicks >= 5) {
+          clicks = 0;
+          window.location.href = './admin.html';
+          return;
+        }
+        timer = setTimeout(() => { clicks = 0; }, 3000);
+      });
+    });
+
+    // ==================== 实时同步：目录、价目表与视频链接 ====================
+    function applyServerPriceSnapshot(snap, { silent = true } = {}) {
+      if (!snap || !snap.prices) return false;
+      const changed = Boolean(activePriceRevision && snap.revision && snap.revision !== activePriceRevision);
+      CALC.setActivePrices(snap.prices);
+      if (snap.revision) activePriceRevision = snap.revision;
+      if (activeServiceId) renderConfiguratorFull();
+      else renderL1Home();
+      if (!silent && changed) showToast('工坊已更新价格，当前页面报价已同步为最新价');
+      return changed;
+    }
+
+    async function refreshServerPrices({ silent = true } = {}) {
+      try {
+        const data = await API.getPrices();
+        applyServerPriceSnapshot(data, { silent });
+      } catch { /* ignore */ }
+    }
+
+    async function refreshDynamicCatalog({ silent = true, isBoot = false } = {}) {
+      const prevRev = catalog && catalog.revision;
+      try {
+        if (window.__JH_CATALOG__ && Array.isArray(window.__JH_CATALOG__.services)) {
+          catalog = V2.hydrateCatalogMutexGroups(window.__JH_CATALOG__, {});
+          delete window.__JH_CATALOG__;
+        } else {
+          const data = await API.getCatalog();
+          if (data && data.catalog && Array.isArray(data.catalog.services)) {
+            catalog = V2.hydrateCatalogMutexGroups(data.catalog, {});
+          }
+        }
+      } catch {
+        // 离线或预览降级：强制经过 buildPublicCatalog 脱敏，严防透出后台数字序号或下架项
+        if (!hasInitialSsrCatalog) {
+          catalog = V2.buildPublicCatalog(V2.loadLocalCatalog());
+        }
+      }
+      hasInitialSsrCatalog = false;
+
+      let prunedCount = 0;
+      if (activeServiceId) {
+        const curSvc = (catalog.services || []).find((s) => s.id === activeServiceId && s.enabled !== false && s.status === 'live');
+        if (!curSvc) {
+          navigateToHome({ pushHash: true });
+          return;
+        }
+        if (dynState) {
+          const rec = V2.reconcileStateWithService(curSvc, dynState);
+          dynState = rec.state;
+          prunedCount = rec.pruned.length;
+        }
+        if (!isBoot || catalog.revision !== prevRev || prunedCount > 0) {
+          renderConfiguratorFull();
+        }
+      } else if (!isBoot || catalog.revision !== prevRev) {
+        renderL1Home();
+      }
+      if (prunedCount > 0) {
+        showToast('部分所选配件刚下架，已为您自动更新页面配置，请重新核对');
+      } else if (!silent) {
+        showToast('选配目录已同步最新改动');
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === PRICE_SYNC_PING_KEY) {
+        refreshServerPrices({ silent: false });
+      }
+      if (e.key === V2.STORAGE_KEYS.SYNC_PING || e.key === V2.STORAGE_KEYS.CATALOG || e.key === V2.STORAGE_KEYS.MUTEX_OVERLAY || e.key === V2.STORAGE_KEYS.VIDEOS) {
+        refreshDynamicCatalog({ silent: false });
+        loadMediaCatalog();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        refreshServerPrices({ silent: true });
+        refreshDynamicCatalog({ silent: true });
+        loadMediaCatalog();
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (isEditDirty()) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // ==================== 启动初始化 ====================
+    if (window.__JH_PRICES__ && window.__JH_PRICES__.prices) {
+      CALC.setActivePrices(window.__JH_PRICES__.prices);
+      activePriceRevision = window.__JH_PRICES__.revision || '';
+    }
+    syncRouteFromHash();
+    refreshDynamicCatalog({ silent: true, isBoot: true });
+    refreshServerPrices({ silent: true });
+    loadMediaCatalog();
+    updateOrdersCount();
+    handlePrivateLink();
+  </script>
+</body>
+</html>

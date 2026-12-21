@@ -1,0 +1,4262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>海洋手柄工坊 · 出单与分级管理后台</title>
+  <link rel="stylesheet" href="./css/style.css?v=20261220-v2m" />
+  <style>
+    .admin-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 16px 84px;
+    }
+
+    .login-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: linear-gradient(160deg, #e7f3fe 0%, #edf5fc 60%, #dcecfb 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border: 1px solid var(--line-border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-board);
+      text-align: center;
+    }
+
+    .login-card img {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      object-fit: contain;
+      padding: 3px;
+      background: #fff;
+      border: 2px solid #cbe4fb;
+      margin-bottom: 12px;
+    }
+
+    /* 顶部 L1 服务类型切换栏 */
+    .l1-switcher-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      background: var(--ios-glass-strong);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(196, 220, 244, 0.9);
+      box-shadow: var(--ios-glass-rim), 0 4px 16px rgba(13, 50, 100, 0.05);
+    }
+
+    .l1-switcher-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .l1-sw-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6.5px 13px;
+      border-radius: 9999px;
+      border: 1px solid rgba(180, 206, 232, 0.85);
+      background: #ffffff;
+      color: var(--text-sec);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.28s var(--ios-bounce), background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .l1-sw-btn:hover:not(.active) {
+      border-color: rgba(0, 122, 255, 0.42);
+      color: var(--ocean-primary);
+      background: #f2f9ff;
+    }
+
+    .l1-sw-btn.active {
+      background: var(--ios-blue-grad);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: var(--ios-blue-rim), 0 4px 12px rgba(0, 122, 255, 0.28);
+    }
+
+    .l1-sw-btn.is-off {
+      opacity: 0.62;
+      border-style: dashed;
+    }
+
+    .l1-sw-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: rgba(14, 42, 76, 0.07);
+      color: var(--text-sec);
+    }
+
+    .l1-sw-btn.active .l1-sw-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .l1-sw-tag.live {
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .l1-sw-tag.off {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .l1-switcher-ops {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 主功能 5 Tab 胶囊栏 */
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 16px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(196, 220, 244, 0.88);
+      box-shadow: var(--ios-glass-rim), var(--ios-glass-shadow);
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sec);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.32s var(--ios-bounce), background 0.2s ease, color 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .tab-btn:hover:not(.active) {
+      color: var(--ocean-navy);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .tab-btn.active {
+      background: var(--ios-blue-grad);
+      color: #ffffff;
+      box-shadow: var(--ios-blue-rim), 0 4px 12px rgba(0, 122, 255, 0.28);
+    }
+
+    .tab-dirty-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff9500;
+      box-shadow: 0 0 0 2px rgba(255, 149, 0, 0.26);
+    }
+
+    .tab-dirty-dot.show { display: inline-block; }
+
+    /* 通用面板 */
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line-border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-board);
+    }
+
+    .panel-head {
+      padding: 13px 18px;
+      background: linear-gradient(180deg, #f3f9ff 0%, #fafdff 100%);
+      border-bottom: 1px solid var(--line-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ocean-navy);
+    }
+
+    /* 后台专属 L4 自选互斥序号徽标（1蓝 / 2紫 / 3青绿 / 4琥珀 / 5玫红 / 6+靛蓝） */
+    .num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: #e8f3ff;
+      border: 1px solid #93c5fd;
+      color: #005fcc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .num-badge.mg-1 { background: #e8f3ff; border-color: #93c5fd; color: #005fcc; }
+    .num-badge.mg-2 { background: #f3e8ff; border-color: #c4b5fd; color: #6d28d9; }
+    .num-badge.mg-3 { background: #ccfbf1; border-color: #5eead4; color: #0f766e; }
+    .num-badge.mg-4 { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+    .num-badge.mg-5 { background: #ffe4e6; border-color: #fda4af; color: #be123c; }
+    .num-badge.mg-x { background: #e0e7ff; border-color: #a5b4fc; color: #4338ca; }
+
+    .num-badge.sub {
+      min-width: 18px;
+      height: 17px;
+      padding: 0 5px;
+      font-size: 10px;
+      border-radius: 5px;
+    }
+
+    .num-badge.off {
+      background: #f1f5f9;
+      border: 1px dashed #cbd5e1;
+      color: #64748b;
+      font-family: inherit;
+      font-size: 10.5px;
+    }
+
+    /* 行内快捷互斥序号选择器（1 / 2 / 3 / 4 / 5 / +） */
+    .mg-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2.5px 5px;
+      border-radius: 9px;
+      background: #f4f8fd;
+      border: 1px solid #d5e6f7;
+      flex-wrap: wrap;
+    }
+
+    .mg-picker.compact {
+      padding: 2px 4px;
+      gap: 2.5px;
+      background: #ffffff;
+    }
+
+    .mg-picker-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-sec);
+      padding: 0 3px 0 2px;
+      white-space: nowrap;
+    }
+
+    .mg-pick-btn,
+    .mg-pick-add {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 6px;
+      border: 1px solid #d1e2f3;
+      background: #ffffff;
+      color: var(--text-sec);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .mg-picker.compact .mg-pick-btn,
+    .mg-picker.compact .mg-pick-add {
+      min-width: 19px;
+      height: 19px;
+      font-size: 10px;
+      padding: 0 4px;
+    }
+
+    .mg-pick-btn:hover,
+    .mg-pick-add:hover {
+      border-color: var(--ocean-primary);
+      color: var(--ocean-primary);
+      background: #f0f8ff;
+    }
+
+    .mg-pick-btn:active,
+    .mg-pick-add:active { transform: scale(0.9); }
+
+    .mg-pick-btn.active.mg-1 { background: #007aff; border-color: #0066db; color: #ffffff; box-shadow: 0 1.5px 4px rgba(0, 122, 255, 0.28); }
+    .mg-pick-btn.active.mg-2 { background: #7c3aed; border-color: #6d28d9; color: #ffffff; box-shadow: 0 1.5px 4px rgba(124, 58, 237, 0.28); }
+    .mg-pick-btn.active.mg-3 { background: #0d9488; border-color: #0f766e; color: #ffffff; box-shadow: 0 1.5px 4px rgba(13, 148, 136, 0.28); }
+    .mg-pick-btn.active.mg-4 { background: #d97706; border-color: #b45309; color: #ffffff; box-shadow: 0 1.5px 4px rgba(217, 119, 6, 0.28); }
+    .mg-pick-btn.active.mg-5 { background: #e11d48; border-color: #be123c; color: #ffffff; box-shadow: 0 1.5px 4px rgba(225, 29, 72, 0.28); }
+    .mg-pick-btn.active.mg-x { background: #4f46e5; border-color: #4338ca; color: #ffffff; box-shadow: 0 1.5px 4px rgba(79, 70, 229, 0.28); }
+
+    .mg-pick-add {
+      border-style: dashed;
+      color: var(--ocean-primary);
+      background: #f5faff;
+    }
+
+    .tree-l4-mg-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed #e6eff8;
+    }
+
+    .preview-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--ocean-deep);
+      margin-left: 6px;
+    }
+
+    .preview-pill.warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #b45309;
+    }
+
+    /* ==================== Tab 1: 订单出单台 ==================== */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .order-list {
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .order-item {
+      padding: 12px 14px;
+      border-bottom: 1px dashed var(--line-inner);
+      cursor: pointer;
+      transition: background 0.16s ease;
+    }
+
+    .order-item:hover { background: #f6fbff; }
+    .order-item.active { background: #e8f4ff; border-left: 3.5px solid var(--ocean-primary); }
+    .order-item.modified { background: #fffbeb; }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .st-pending { background: var(--warn-bg); color: var(--warn); }
+    .st-locked { background: var(--ocean-soft); color: var(--ocean-primary); }
+    .st-building { background: #ede9fe; color: #6d28d9; }
+    .st-shipped { background: var(--success-bg); color: var(--success); }
+    .st-received { background: #e6f7f5; color: #0f766e; border: 1px solid #99f6e4; }
+    .st-cancelled { background: #f1f5f9; color: #94a3b8; }
+
+    .ver-tag {
+      margin-left: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .svc-mini-tag {
+      margin-left: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #eaf5fe;
+      color: var(--ocean-deep);
+    }
+
+    .mod-badge {
+      margin-left: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .mod-badge.cancel { background: #fee2e2; color: #b91c1c; }
+
+    .detail-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .kv-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f6fbff;
+      border: 1px solid var(--line-inner);
+    }
+
+    .kv-lbl { font-size: 11px; color: var(--text-label); }
+    .kv-val { font-size: 16px; font-weight: 800; color: var(--ocean-navy); margin-top: 2px; }
+
+    .info-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-sec);
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f8fbff;
+      border: 1px solid var(--line-inner);
+    }
+
+    .pin-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      color: var(--ocean-primary);
+    }
+
+    .link-btn {
+      border: none;
+      background: none;
+      color: var(--ocean-primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .adjust-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* 内部带标号配置明细卡 */
+    .admin-cfg-box {
+      border: 1px solid #cfe3f8;
+      border-radius: 14px;
+      background: #f9fcff;
+      overflow: hidden;
+    }
+
+    .admin-cfg-head {
+      padding: 9px 13px;
+      background: #edf6ff;
+      border-bottom: 1px solid #d6e9fb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ocean-navy);
+    }
+
+    .admin-cfg-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 10px 12px;
+    }
+
+    .admin-cfg-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid var(--line-inner);
+      font-size: 12px;
+    }
+
+    .admin-cfg-row.is-addon {
+      border-color: rgba(0, 122, 255, 0.28);
+      background: #f2f9ff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--line-inner);
+    }
+
+    th {
+      background: #f4f9ff;
+      color: var(--text-sec);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .shortage-row { background: #fff5f5; }
+    .badge-ok { font-size: 11px; font-weight: 700; color: #059669; background: #ecfdf5; padding: 2px 8px; border-radius: 999px; }
+    .badge-short { font-size: 11px; font-weight: 700; color: #dc2626; background: #fef2f2; padding: 2px 8px; border-radius: 999px; }
+
+    .mod-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+    }
+    .mod-banner.cancel { background: #fef2f2; border-color: #fca5a5; }
+    .mod-banner-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .mod-banner-title { font-size: 13.5px; font-weight: 800; color: #92400e; }
+    .mod-banner.cancel .mod-banner-title { color: #b91c1c; }
+    .mod-banner-sub { font-size: 12px; color: #a16207; margin-top: 2px; }
+    .rev-empty { font-size: 12px; color: var(--text-muted); padding: 4px 0; }
+    .rev-details { border: 1px solid var(--line-border); border-radius: 12px; padding: 10px 14px; background: #fafdff; }
+    .rev-details summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--ocean-navy); }
+    .rev-item { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-border); }
+    .rev-item-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-sec); margin-bottom: 6px; }
+    .admin-diff-list { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+    .admin-diff-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 12px; padding: 5px 9px; border-radius: 8px; background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(217, 119, 6, 0.22); }
+    .admin-diff-part { font-weight: 800; color: var(--ocean-navy); min-width: 52px; }
+    .admin-diff-before { color: var(--text-muted); text-decoration: line-through; }
+    .admin-diff-after { font-weight: 700; color: #0f172a; }
+
+    /* ==================== Tab 2: 选配分级管理（L1 -> L2 -> L3 -> L4 树状编辑器） ==================== */
+    .tree-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tree-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--line-border);
+      border-radius: 16px;
+    }
+
+    .tree-sec-card {
+      background: #ffffff;
+      border: 1px solid var(--line-border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-board);
+    }
+
+    .tree-sec-card.is-off {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+
+    .tree-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: linear-gradient(100deg, #0074f2 0%, #108bff 54%, #2ca4ff 100%);
+      color: #ffffff;
+    }
+
+    .tree-sec-card.is-off .tree-sec-head {
+      background: linear-gradient(100deg, #64748b 0%, #94a3b8 100%);
+    }
+
+    .tree-sec-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .tree-lvl-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1.5px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .tree-lvl-tag.l3 {
+      background: #e0f2fe;
+      border-color: #bae6fd;
+      color: #0369a1;
+    }
+
+    .tree-lvl-tag.l4 {
+      background: #eff6ff;
+      border-color: #dbeafe;
+      color: var(--ocean-deep);
+    }
+
+    .tree-mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .tbtn {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(14, 52, 102, 0.14);
+      background: #ffffff;
+      color: var(--ocean-navy);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.22s var(--ios-bounce), background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tbtn:hover { border-color: var(--ocean-primary); color: var(--ocean-primary); background: #f0f8ff; }
+    .tbtn:active { transform: scale(0.93); }
+    .tbtn.on-blue { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.34); color: #ffffff; }
+    .tbtn.on-blue:hover { background: rgba(255, 255, 255, 0.3); color: #ffffff; }
+    .tbtn.add { background: #eff6ff; border-color: #bfdbfe; color: var(--ocean-primary); }
+    .tbtn.danger { color: #dc2626; border-color: #fecaca; background: #fff5f5; }
+    .tbtn.restore { color: #059669; border-color: #a7f3d0; background: #ecfdf5; }
+
+    .tree-parts-wrap {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8fbff;
+    }
+
+    .tree-part-card {
+      background: #ffffff;
+      border: 1px solid var(--line-border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .tree-part-card.is-off {
+      opacity: 0.68;
+      border-style: dashed;
+      background: #f8fafc;
+    }
+
+    .tree-part-head {
+      padding: 10px 14px;
+      background: #f2f8ff;
+      border-bottom: 1px solid var(--line-inner);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tree-part-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+
+    .tree-zone {
+      border: 1px solid var(--line-inner);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fbfdff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tree-zone.addon-zone {
+      border-style: dashed;
+      border-color: #8cc4f4;
+      background: #f8fcff;
+    }
+
+    .tree-zone-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ocean-navy);
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--line-inner);
+    }
+
+    .tree-addon-box {
+      border: 1px solid #d4e6f8;
+      border-radius: 11px;
+      background: #ffffff;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tree-addon-box.is-off {
+      opacity: 0.62;
+      border-style: dashed;
+      background: #f8fafc;
+    }
+
+    .tree-l4-row {
+      border: 1px solid var(--line-inner);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #fcfdff;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tree-l4-row.is-off {
+      opacity: 0.62;
+      border-style: dashed;
+      background: #f1f5f9;
+    }
+
+    .tree-l4-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tree-l4-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tree-meta-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      background: #eef4fa;
+      color: var(--text-sec);
+    }
+
+    .tree-meta-chip.price { background: #eaf5fe; color: var(--ocean-deep); }
+    .tree-meta-chip.free { background: #ecfdf5; color: #059669; }
+    .tree-meta-chip.self { background: #eef2ff; color: #4338ca; }
+
+    .tree-og-box {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: #f5f9fe;
+      border: 1px dashed #cde2f5;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tree-og-box.is-off {
+      opacity: 0.6;
+      background: #f1f5f9;
+    }
+
+    .tree-og-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ocean-navy);
+    }
+
+    .tree-opt-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tree-opt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3.5px 8px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1px solid #c9dff5;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .tree-opt-chip.is-off {
+      opacity: 0.58;
+      border-style: dashed;
+      background: #f1f5f9;
+      text-decoration: line-through;
+    }
+
+    .tree-opt-chip-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    .tree-opt-chip-btn:hover { color: var(--ocean-primary); }
+    .tree-opt-chip-btn.del:hover { color: var(--danger); }
+
+    /* ==================== Tab 3: 图片与视频库（分级精简重构） ==================== */
+    .media-mgmt-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .media-groups-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .media-group-card {
+      background: #fff;
+      border: 1px solid var(--line-border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-board);
+    }
+
+    .media-l3-block {
+      padding: 12px 14px 14px;
+      border-bottom: 1px dashed var(--line-inner);
+    }
+
+    .media-l3-block:last-child { border-bottom: none; }
+
+    .media-l3-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ocean-navy);
+    }
+
+    .media-zone-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sec);
+      margin: 8px 0 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+      gap: 11px;
+    }
+
+    .media-card {
+      border: 1px solid var(--line-border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+
+    .media-card.has-media {
+      border-color: rgba(0, 122, 255, 0.28);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fcff 100%);
+    }
+
+    .media-card.is-off {
+      opacity: 0.68;
+      border-style: dashed;
+    }
+
+    .media-thumb {
+      position: relative;
+      height: 132px;
+      background: #f4f8fd;
+      border-bottom: 1px solid var(--line-inner);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .media-thumb.clickable { cursor: pointer; }
+
+    .media-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .media-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .media-status-badges {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .m-stat-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      color: #fff;
+    }
+
+    .m-stat-pill.img { background: linear-gradient(180deg, #10b981 0%, #059669 100%); }
+    .m-stat-pill.vid { background: linear-gradient(180deg, #ff749f 0%, #eb3e74 100%); }
+    .m-stat-pill.off { background: #64748b; }
+
+    .media-info {
+      padding: 10px 11px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .media-card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .media-card-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ocean-navy);
+      line-height: 1.3;
+    }
+
+    .media-action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .media-action-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .media-action-row .btn-secondary,
+    .media-action-row .btn-ghost {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-vid-action {
+      border-color: rgba(251, 114, 153, 0.35);
+      color: #d92d66;
+      background: #fff5f8;
+    }
+
+    .btn-vid-action:hover {
+      border-color: rgba(251, 114, 153, 0.65);
+      color: #c21c53;
+      background: #ffe9f0;
+    }
+
+    /* ==================== Tab 4: 价格管理 ==================== */
+    .price-mgmt-wrap { display: flex; flex-direction: column; gap: 14px; }
+    .price-base-card {
+      position: relative;
+      overflow: hidden;
+      padding: 18px 22px;
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse 460px 160px at 90% 0%, rgba(0, 122, 255, 0.12), transparent 72%),
+        linear-gradient(180deg, #ffffff 0%, #f4faff 100%);
+      border: 1.5px solid rgba(0, 122, 255, 0.28);
+      box-shadow: var(--ios-glass-rim), var(--shadow-board);
+    }
+    .price-base-card.is-dirty { border-color: var(--ocean-primary); box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.16), var(--shadow-board); }
+    .price-base-grid { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .price-base-eyebrow { font-size: 11px; font-weight: 800; color: var(--ocean-primary); margin-bottom: 4px; }
+    .price-base-title { font-size: 18px; font-weight: 900; color: var(--ocean-navy); }
+    .price-base-sub { font-size: 12.5px; color: var(--text-sec); margin-top: 2px; }
+    .price-base-meta { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .price-ref-pill { font-size: 12px; font-weight: 600; color: var(--text-sec); background: #fff; border: 1px solid var(--line-border); padding: 3px 10px; border-radius: 9999px; }
+    .price-delta-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; white-space: nowrap; }
+    .price-delta-pill.up { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .price-delta-pill.down { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .price-delta-pill.free { background: linear-gradient(180deg, #10b981 0%, #059669 100%); color: #fff; }
+    .price-base-editor { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .price-base-input-shell { display: inline-flex; align-items: center; gap: 4px; padding: 6px 14px; border-radius: 16px; border: 1.5px solid rgba(0, 122, 255, 0.32); background: #fff; }
+    .price-base-currency { font-size: 20px; font-weight: 800; color: var(--ocean-primary); }
+    .price-base-input { width: 110px; border: none; outline: none; background: transparent; font-size: 26px; font-weight: 900; color: var(--ocean-navy); text-align: right; font-family: inherit; }
+    .price-quick-steps { display: flex; gap: 6px; }
+    .price-step-chip { padding: 4px 11px; border-radius: 9999px; border: 1px solid var(--line-border); background: #fff; color: var(--ocean-navy); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .price-warn-banner { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 12.5px; font-weight: 600; display: none; }
+    .price-warn-banner.show { display: block; }
+
+    .price-filter-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 11px 14px; background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line-border); border-radius: 16px; }
+    .price-filter-pill { padding: 5.5px 12px; border-radius: 9999px; border: 1px solid rgba(180, 206, 232, 0.85); background: #fff; color: var(--text-sec); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .price-filter-pill.active { background: var(--ios-blue-grad); border-color: transparent; color: #fff; }
+    .price-filter-pill.free-filter.active { background: linear-gradient(180deg, #10b981 0%, #059669 100%); }
+
+    .price-groups-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .price-group-card { background: #fff; border: 1px solid var(--line-border); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-board); }
+    .price-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 16px; background: linear-gradient(100deg, #0074f2 0%, #108bff 56%, #2ca4ff 100%); color: #fff; }
+    .price-group-title { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 800; }
+    .price-group-bar { width: 4px; height: 14px; border-radius: 9999px; background: rgba(255, 255, 255, 0.94); }
+    .price-group-count { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 9999px; background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .price-item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-bottom: 1px dashed var(--line-inner); }
+    .price-item-row:last-child { border-bottom: none; }
+    .price-item-row.is-dirty { background: #f0f8ff; }
+    .price-item-row.is-free { background: #f2fdf8; }
+    .price-item-row.is-off { opacity: 0.62; background: #f8fafc; }
+    .price-item-info { min-width: 0; flex: 1; }
+    .price-item-name-line { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .price-item-name { font-size: 13px; font-weight: 700; color: var(--ocean-navy); }
+    .price-unit-chip { font-size: 10.5px; font-weight: 700; color: var(--ocean-primary); background: var(--ocean-soft); padding: 1px 6px; border-radius: 5px; }
+    .price-item-desc { font-size: 11.5px; color: var(--text-label); margin-top: 2px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .price-item-old { color: var(--text-muted); text-decoration: line-through; }
+    .price-item-controls { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .price-free-btn { padding: 5px 10px; border-radius: 9999px; border: 1px solid rgba(5, 150, 105, 0.28); background: #ecfdf5; color: #047857; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .price-free-btn.active { background: linear-gradient(180deg, #10b981 0%, #059669 100%); border-color: transparent; color: #fff; }
+    .price-stepper { display: inline-flex; align-items: center; border-radius: 9999px; border: 1.5px solid var(--line-border); background: #fff; padding: 2px; }
+    .price-step-btn { width: 26px; height: 26px; border-radius: 50%; border: none; background: #f1f6fc; color: var(--ocean-navy); font-size: 15px; font-weight: 700; cursor: pointer; }
+    .price-num-wrap { display: inline-flex; align-items: center; padding: 0 5px; }
+    .price-num-yen { font-size: 12px; font-weight: 700; color: var(--text-sec); }
+    .price-num-input { width: 52px; border: none; outline: none; background: transparent; font-size: 14px; font-weight: 800; color: var(--ocean-navy); text-align: center; font-family: inherit; }
+    .price-empty-filter { grid-column: 1 / -1; padding: 34px 16px; text-align: center; color: var(--text-muted); background: #fff; border: 1px dashed var(--line-border); border-radius: 16px; font-size: 13px; }
+
+    .price-save-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 60;
+      width: min(760px, calc(100vw - 24px));
+      padding: 11px 16px;
+      border-radius: 9999px;
+      background: rgba(248, 252, 255, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 40px rgba(10, 38, 76, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(-50%, 28px, 0) scale(0.95);
+      transition: opacity 0.24s var(--ios-spring), transform 0.4s var(--ios-bounce), visibility 0.24s;
+    }
+    .price-save-bar.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(-50%, 0, 0) scale(1); }
+    .price-save-count { font-size: 13.5px; font-weight: 800; color: var(--ocean-navy); }
+    .price-save-sub { font-size: 12px; color: var(--text-sec); }
+    .price-save-actions { display: flex; gap: 8px; }
+
+    .price-diff-list { list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 44vh; overflow-y: auto; }
+    .price-diff-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 11px; background: #f6fbff; border: 1px solid var(--line-inner); font-size: 13px; }
+    .price-diff-row.extreme { background: #fff5f5; border-color: #fecaca; }
+    .price-diff-name { font-weight: 700; color: var(--ocean-navy); }
+    .price-diff-group { font-size: 11px; color: var(--text-label); display: block; }
+    .price-diff-vals { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .price-rule-note { font-size: 12px; line-height: 1.55; color: var(--text-sec); background: #f5fafe; border: 1px solid #d6e8f8; border-radius: 10px; padding: 9px 12px; }
+
+    /* 编辑弹窗表单 */
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ocean-navy); cursor: pointer; }
+    .check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--ocean-primary); }
+
+    @media (max-width: 960px) {
+      .price-groups-grid { grid-template-columns: 1fr; }
+      .tree-part-grid { grid-template-columns: 1fr; }
+      .admin-cfg-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 780px) {
+      .price-num-input { font-size: 16px; width: 58px; }
+      .admin-wrap input:not([type="checkbox"]):not([type="radio"]):not(.price-base-input),
+      .admin-wrap textarea,
+      .admin-wrap select,
+      .login-card input,
+      .modal-card input:not([type="checkbox"]):not([type="radio"]),
+      .modal-card textarea,
+      .modal-card select {
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .admin-wrap { padding: 12px 10px calc(154px + env(safe-area-inset-bottom, 0px)); }
+      .admin-wrap .brand-bar { flex-wrap: wrap; gap: 10px; }
+      .admin-wrap .brand-actions { width: 100%; justify-content: flex-end; border-top: 1px dashed var(--line-inner); padding-top: 8px; }
+      .tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tab-btn { padding: 7px 13px; font-size: 12.5px; }
+      .preview-pill { margin-left: 0; margin-top: 6px; border-radius: 10px; line-height: 1.45; }
+      .admin-grid { grid-template-columns: 1fr; }
+      #order-detail-panel { scroll-margin-top: 12px; }
+      .order-list { max-height: 36vh; }
+      .kv-grid { grid-template-columns: 1fr 1fr; }
+      .adjust-row { grid-template-columns: 1fr; }
+      .form-row-2 { grid-template-columns: 1fr; }
+      .price-save-bar { border-radius: 20px; flex-direction: column; align-items: stretch; }
+      .price-save-actions { display: grid; grid-template-columns: 1fr 1.4fr; }
+    }
+
+    @media (max-width: 420px) {
+      .price-item-row { flex-wrap: wrap; }
+      .price-item-info { min-width: 135px; }
+      .price-item-controls { margin-left: auto; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 登录遮罩 -->
+  <div class="login-mask" id="login-mask">
+    <div class="login-card">
+      <img src="./assets/logo.png?v=20261214-1" alt="海洋手柄工坊" />
+      <h2 style="font-size:19px;color:var(--ocean-navy);margin-bottom:4px;">海洋手柄工坊 · 内部管理</h2>
+      <p style="font-size:12.5px;color:var(--text-sec);margin-bottom:18px;">请输入管理员密码进行身份验证</p>
+      <input type="password" id="login-pwd" class="text-input" placeholder="请输入管理员密码" autocomplete="current-password" style="margin-bottom:12px;text-align:center;" />
+      <button type="button" class="btn-primary" id="btn-login" style="width:100%;">验证并进入</button>
+      <div id="login-lock-tip" style="margin-top:10px;font-size:12px;color:var(--danger);min-height:18px;"></div>
+      <div style="margin-top:8px;">
+        <a href="./index.html" style="font-size:12.5px;color:var(--ocean-primary);text-decoration:none;">← 返回客户选配页</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-wrap">
+    <header class="brand-bar">
+      <div class="brand-left">
+        <img class="brand-logo" src="./assets/logo.png?v=20261214-1" alt="海洋手柄工坊" />
+        <div>
+          <div class="brand-title">
+            海洋手柄工坊 · 出单与分级后台
+            <span class="brand-badge">v2.0 分级管理</span>
+            <span class="preview-pill warn" id="v2-preview-badge" hidden>前端预览模式 · 目录/视频暂存本机</span>
+          </div>
+          <div class="brand-sub">L1~L4 全层级动态配置、L4 自选互斥序号（1~5 可扩）、B 站视频直链与实时出单库存管理</div>
+        </div>
+      </div>
+      <div class="brand-actions">
+        <button type="button" class="btn-ghost" id="btn-change-pwd">修改密码</button>
+        <a class="btn-ghost" href="./index.html" target="_blank" rel="noopener">预览客户页</a>
+        <button type="button" class="btn-ghost" id="btn-logout">退出登录</button>
+      </div>
+    </header>
+
+    <!-- 顶部 L1 一级服务类型切换栏 -->
+    <div class="l1-switcher-bar" id="l1-switcher-bar">
+      <div class="l1-switcher-pills" id="l1-switcher-pills"></div>
+      <div class="l1-switcher-ops">
+        <button type="button" class="tbtn" id="btn-edit-l1">编辑当前服务</button>
+        <button type="button" class="tbtn" id="btn-toggle-l1">下架服务</button>
+        <button type="button" class="tbtn add" id="btn-add-l1">+ 新增服务 (L1)</button>
+      </div>
+    </div>
+
+    <!-- 5 大主功能 Tab -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="orders">订单出单台</button>
+      <button type="button" class="tab-btn" data-tab="catalog">选配分级管理</button>
+      <button type="button" class="tab-btn" data-tab="media">图片与视频库</button>
+      <button type="button" class="tab-btn" data-tab="prices">价格管理<span class="tab-dirty-dot" id="price-dirty-dot" aria-hidden="true"></span></button>
+      <button type="button" class="tab-btn" data-tab="inventory">实时库存表</button>
+    </div>
+
+    <!-- ==================== Tab 1: 订单出单台 ==================== -->
+    <div id="tab-orders" class="admin-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">客户配置单列表</span>
+          <span id="order-count" style="font-size:12px;color:var(--text-sec);">0 单</span>
+        </div>
+        <div style="padding:10px 12px;border-bottom:1px solid var(--line-inner);display:flex;flex-direction:column;gap:7px;">
+          <input type="text" id="search-order" class="text-input compact" placeholder="单号 / 昵称 / 联系方式" />
+          <div style="display:flex;gap:7px;">
+            <select id="filter-service" class="text-input compact" style="flex:1;min-width:0;">
+              <option value="">全部服务类型</option>
+            </select>
+            <select id="filter-status" class="text-input compact" style="flex:1;min-width:0;">
+              <option value="">全部状态</option>
+              <option value="待确认">待确认</option>
+              <option value="已锁单备料">已锁单备料</option>
+              <option value="装机中">装机中</option>
+              <option value="已发货">已发货</option>
+              <option value="已收货">已收货</option>
+              <option value="已取消">已取消</option>
+            </select>
+          </div>
+        </div>
+        <div class="order-list" id="order-list"></div>
+      </div>
+
+      <div class="panel" id="order-detail-panel">
+        <div class="panel-head">
+          <span class="panel-title" id="detail-title">请选择左侧订单</span>
+          <div style="display:flex;gap:8px;align-items:center;" id="detail-head-actions"></div>
+        </div>
+        <div class="detail-body" id="detail-body">
+          <div style="padding:40px;text-align:center;color:var(--text-muted);">点击左侧订单即可查看带后台标号的配置明细、BOM 拆解与库存预警</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== Tab 2: 选配分级管理（L1 -> L2 -> L3 -> L4） ==================== -->
+    <div id="tab-catalog" class="tree-wrap" style="display:none;">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-title" id="cat-svc-heading">选配分级管理</span>
+            <span class="preview-pill">第四级自选互斥序号（预设 1~5，可扩）· 同号互斥单选 · 异号可同时选</span>
+            <div style="font-size:12px;color:var(--text-sec);margin-top:3px;">每一级（L1~L4 及下属规格）均支持 + 新增、− 软下架（保留价格/图文/原序号，一键重新上架）、改名与排序，并可直接点选 1~5 互斥序号实时同步前台</div>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary compact-btn" id="btn-add-l2">+ 新增二级大类 (L2)</button>
+            <button type="button" class="btn-ghost compact-btn" id="btn-reset-catalog">恢复默认目录</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-toolbar">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="cat-filter-pills">
+          <button type="button" class="price-filter-pill active" data-cfilter="all">全部（含已下架）</button>
+          <button type="button" class="price-filter-pill" data-cfilter="enabled">仅看上架中</button>
+          <button type="button" class="price-filter-pill" data-cfilter="disabled">仅看已下架</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11.5px;color:var(--text-sec);">
+          <span class="num-badge mg-1">1</span>
+          <span class="num-badge mg-2">2</span>
+          <span class="num-badge mg-3">3</span>
+          <span class="num-badge mg-4">4</span>
+          <span class="num-badge mg-5">5</span>
+          <span>同号互斥单选 · 异号可同时叠加（点 <code>+</code> 扩展 6、7…）｜ 仅后台可见 ｜</span>
+          <span class="num-badge off">已下架</span>
+          <span>保留原序号，前台隐藏不参与互斥</span>
+        </div>
+      </div>
+
+      <div id="catalog-tree-root" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </div>
+
+    <!-- ==================== Tab 3: 图片与视频库（分级重构 + B 站视频） ==================== -->
+    <div id="tab-media" class="media-mgmt-wrap" style="display:none;">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-title">图片与 B 站实拍视频库</span>
+            <span class="preview-pill" id="media-stats-pill">图片 0 · 视频 0</span>
+            <div style="font-size:12px;color:var(--text-sec);margin-top:3px;">严格同步目录 L2 → L3 → L4 分级；支持「只传图 / 只传视频 / 图文兼有」，未上传项前台自动隐藏</div>
+          </div>
+          <a class="btn-ghost" href="./index.html" target="_blank" rel="noopener">新窗口预览前台</a>
+        </div>
+      </div>
+
+      <div class="price-filter-bar" id="media-filter-bar" role="tablist"></div>
+      <div class="media-groups-wrap" id="media-groups-wrap"></div>
+      <input type="file" id="media-file-input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;" />
+    </div>
+
+    <!-- ==================== Tab 4: 价格管理（动态目录跟随） ==================== -->
+    <div id="tab-prices" class="price-mgmt-wrap" style="display:none;">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-title">工坊实时价格管理</span>
+            <span class="preview-pill" id="price-mode-tag">动态跟随目录 · 支持 ¥0 限时免费</span>
+            <div style="font-size:12px;color:var(--text-sec);margin-top:3px;">标准套餐独立调价，下方配件按 L2 → L3 与后台标号分组呈现；点底部「核对并发布」立即全站生效</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-ghost" id="btn-reset-prices">恢复默认参考价</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="price-base-card" id="price-base-card">
+        <div class="price-base-grid">
+          <div>
+            <div class="price-base-eyebrow">标准方案 · 独立修改窗口</div>
+            <div class="price-base-title" id="price-base-title">基础套餐（2+2）一口价</div>
+            <div class="price-base-sub" id="price-base-sub">两小肩 + 两背键 · 整机全包标配（不含下方加配差价）</div>
+            <div class="price-base-meta">
+              <span class="price-ref-pill" id="base-current-pill">当前生效：¥650</span>
+              <span class="price-delta-pill" id="base-delta-pill" style="display:none;"></span>
+            </div>
+          </div>
+          <div class="price-base-editor">
+            <div class="price-base-input-shell">
+              <span class="price-base-currency">¥</span>
+              <input type="number" id="inp-price-base" class="price-base-input" inputmode="numeric" min="0" max="9999" step="1" value="650" />
+            </div>
+            <div class="price-quick-steps">
+              <button type="button" class="price-step-chip" data-base-delta="-50">-50</button>
+              <button type="button" class="price-step-chip" data-base-delta="-10">-10</button>
+              <button type="button" class="price-step-chip" data-base-delta="10">+10</button>
+              <button type="button" class="price-step-chip" data-base-delta="50">+50</button>
+            </div>
+          </div>
+        </div>
+        <div class="price-warn-banner" id="base-price-warn"></div>
+      </section>
+
+      <div class="price-filter-bar" id="price-filter-bar" role="tablist"></div>
+      <div class="price-groups-grid" id="price-groups-grid"></div>
+    </div>
+
+    <!-- ==================== Tab 5: 实时库存表 ==================== -->
+    <div id="tab-inventory" class="panel" style="display:none;">
+      <div class="panel-head">
+        <div>
+          <span class="panel-title">工坊实时物料库存表</span>
+          <span style="font-size:12px;color:var(--text-sec);margin-left:8px;">新增颜色共用大类编码；新独立配件可点右侧新增专属物料编码</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary compact-btn" id="btn-add-inv">+ 新增物料编码</button>
+          <button type="button" class="btn-ghost compact-btn" id="btn-reset-inv">恢复演示库存</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>物料编码</th>
+              <th>物料名称</th>
+              <th>单位</th>
+              <th style="width:130px;">当前可用库存</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="inv-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 价格草稿底部悬浮发布栏 -->
+  <div class="price-save-bar" id="price-save-bar">
+    <div>
+      <span class="price-save-count" id="price-save-count">已修改 0 项价格</span>
+      <span class="price-save-sub" id="price-save-sub" style="margin-left:8px;">确认发布后立即同步至客户选配页</span>
+    </div>
+    <div class="price-save-actions">
+      <button type="button" class="btn-ghost" id="btn-price-discard">放弃改动</button>
+      <button type="button" class="btn-primary" id="btn-price-publish">核对并发布 →</button>
+    </div>
+  </div>
+
+  <!-- 价格发布二次确认弹窗 -->
+  <div class="modal-backdrop" id="price-confirm-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="price-confirm-title">确认发布新价格？</div>
+        <button type="button" class="modal-close" id="btn-close-price-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="price-warn-banner" id="price-modal-warn" style="margin-top:0;"></div>
+        <ul class="price-diff-list" id="price-diff-list"></ul>
+        <div class="price-rule-note">
+          <b>计价生效规则：</b>新下单立即按新价格计算；历史已锁单订单永久保留原价；「待确认」老单若仅改颜色/备注未改配置则沿用旧价，修改配置项后按新价重算。
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btn-price-confirm-cancel">再检查一下</button>
+        <button type="button" class="btn-primary" id="btn-price-confirm-ok">确认发布生效</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 后台图片大图预览弹窗 -->
+  <div class="modal-backdrop" id="admin-media-modal">
+    <div class="modal-card media-modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="admin-media-modal-title">实拍详情图预览</div>
+        <button type="button" class="modal-close" id="btn-close-admin-media">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="media-stage">
+          <img id="admin-media-modal-img" alt="实拍详情图预览" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btn-admin-media-replace">替换图片</button>
+        <button type="button" class="btn-primary" id="btn-close-admin-media-ok">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 上传 / 修改 B 站实拍视频链接弹窗 -->
+  <div class="modal-backdrop" id="video-link-modal">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-head">
+        <div class="modal-title" id="video-modal-title">上传 B 站实拍视频链接</div>
+        <button type="button" class="modal-close" id="btn-close-video-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="inp-video-raw">粘贴 B 站视频链接或 App 分享文案</label>
+          <textarea id="inp-video-raw" class="textarea-input" rows="3" placeholder="支持直接粘贴 B 站分享文案，例如：【海洋手柄实拍】https://b23.tv/xxxxxx 或 https://www.bilibili.com/video/BV1..."></textarea>
+        </div>
+        <div class="order-notice info" id="video-parsed-preview" hidden></div>
+        <div style="font-size:12px;color:var(--text-sec);line-height:1.55;">
+          说明：支持仅配置视频链接而不上传图片；清空内容保存即隐藏前台「实拍视频」按钮。仅允许 <code>https://</code> 或 <code>http://</code> 协议。
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost danger-text" id="btn-video-clear">清除链接</button>
+        <button type="button" class="btn-secondary" id="btn-video-cancel">取消</button>
+        <button type="button" class="btn-primary" id="btn-video-save">保存视频链接</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用目录节点新增 / 编辑弹窗 -->
+  <div class="modal-backdrop" id="node-editor-modal">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-head">
+        <div class="modal-title" id="node-editor-title">编辑节点</div>
+        <button type="button" class="modal-close" id="btn-close-node-editor">×</button>
+      </div>
+      <div class="modal-body" id="node-editor-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btn-node-cancel">取消</button>
+        <button type="button" class="btn-primary" id="btn-node-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./js/catalog.js?v=20261220-v2m"></script>
+  <script src="./js/catalog-v2.js?v=20261220-v2m"></script>
+  <script>
+    'use strict';
+
+    const API = window.JH_API;
+    const CALC = window.JH_CALC;
+    const V2 = window.JH_V2;
+    const PRICE_SYNC_PING_KEY = 'jh_prices_sync_ping';
+
+    let authed = false;
+    let activeTab = 'orders';
+    let catalog = V2.loadLocalCatalog();
+    let activeServiceId = 'ps4_mod';
+    let catalogFilter = 'all';
+    let v2BackendPreviewMode = false;
+
+    let selectedOrderId = null;
+    let ordersCache = [];
+    let inventoryCache = [];
+    let mediaCache = []; // 服务器图片记录
+    let localVideoMap = V2.loadLocalVideos();
+    let pendingUploadKey = '';
+    let previewMediaKey = '';
+    let editingVideoKey = '';
+    let mediaFilter = 'all';
+
+    let livePrices = {};
+    let draftPrices = {};
+    let serverDefaultPrices = {};
+    const lastNonZeroPrices = {};
+    let priceFilter = 'all';
+    let pendingPriceReset = false;
+
+    let lockTimer = null;
+    let searchTimer = null;
+    let listReqSeq = 0;
+    let lastStamp = '';
+    let knownVersions = null;
+    const revCache = new Map();
+    let currentEditorSaveFn = null;
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function handleApiError(err, fallback = '操作失败，请稍后再试') {
+      if (err && err.status === 401) {
+        authed = false;
+        document.getElementById('login-mask').style.display = 'flex';
+        document.getElementById('login-lock-tip').textContent = '登录已过期，请重新登录';
+        showToast('登录已过期，请重新登录', true);
+        return;
+      }
+      showToast((err && err.message) || fallback, true);
+    }
+
+    async function withBusy(btn, fn) {
+      if (btn && btn.disabled) return;
+      if (btn) { btn.disabled = true; btn.style.opacity = '0.65'; btn.style.cursor = 'wait'; }
+      try { return await fn(); }
+      finally { if (btn && btn.isConnected) { btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; } }
+    }
+
+    function getActiveService() {
+      const list = catalog.services || [];
+      return list.find((s) => s.id === activeServiceId) || list[0] || null;
+    }
+
+    const DEFAULT_SKU_CODES = new Set((window.JH_CONFIG.defaultInventory || []).map((x) => x.code));
+    function getAllInventory() {
+      return inventoryCache.map((it) => ({ ...it, isCustom: !DEFAULT_SKU_CODES.has(it.code) }));
+    }
+
+    function markPreviewMode(on) {
+      v2BackendPreviewMode = Boolean(on);
+      document.getElementById('v2-preview-badge').hidden = !v2BackendPreviewMode;
+    }
+
+    // ==================== 后台互斥序号配色徽标 & 行内 1~5(+扩展) 选择器 ====================
+    function mgColorCls(num) {
+      const n = Number(num);
+      if (n >= 1 && n <= 5) return `mg-${n}`;
+      return 'mg-x';
+    }
+
+    function mutexBadgeHtml(num, { off = false, savedNum = null, sub = false, bracket = false } = {}) {
+      if (off) {
+        return `<span class="num-badge off">${savedNum ? `已下架·原${savedNum}` : '已下架'}</span>`;
+      }
+      if (!num) return '';
+      const txt = bracket ? `[${num}]` : String(num);
+      return `<span class="num-badge ${mgColorCls(num)} ${sub ? 'sub' : ''}">${txt}</span>`;
+    }
+
+    function maxMgInPart(part) {
+      let max = 5;
+      (part && part.addonGroups ? part.addonGroups : []).forEach((g) => {
+        (g.items || []).forEach((it) => {
+          const mg = Number(it.mutexGroup);
+          if (Number.isInteger(mg) && mg > max) max = mg;
+        });
+      });
+      return max;
+    }
+
+    function maxMgInOwner(owner) {
+      let max = 5;
+      (owner && owner.optionGroups ? owner.optionGroups : []).forEach((og) => {
+        const omg = Number(og.mutexGroup);
+        if (Number.isInteger(omg) && omg > max) max = omg;
+        (og.options || []).forEach((o) => {
+          const m = Number(o.mutexGroup);
+          if (Number.isInteger(m) && m > max) max = m;
+        });
+      });
+      return max;
+    }
+
+    function renderInlineMutexPicker({ current, maxInScope = 5, act, extAct, path, compact = false, label = '互斥序号' }) {
+      const cur = V2.normalizeMutexGroup(current, 1);
+      const upper = Math.min(V2.MAX_MUTEX_GROUP, Math.max(5, cur, Number(maxInScope) || 5));
+      const btns = [];
+      for (let n = 1; n <= upper; n++) {
+        btns.push(`<button type="button" class="mg-pick-btn ${mgColorCls(n)} ${n === cur ? 'active' : ''}" data-act="${esc(act)}" data-mg="${n}" data-path="${esc(path)}" title="设为互斥序号 ${n}（同号互斥单选 · 异号可同时选）">${n}</button>`);
+      }
+      if (upper < V2.MAX_MUTEX_GROUP) {
+        btns.push(`<button type="button" class="mg-pick-add" data-act="${esc(extAct)}" data-next-mg="${upper + 1}" data-path="${esc(path)}" title="扩展新序号 ${upper + 1}">+</button>`);
+      }
+      return `<div class="mg-picker ${compact ? 'compact' : ''}" title="同号互斥单选 · 异号可同时选（仅后台可见）">${label ? `<span class="mg-picker-lbl">${esc(label)}</span>` : ''}${btns.join('')}</div>`;
+    }
+
+    function renderModalMutexSelectHtml(elId, current, { maxInScope = 5, allowAutoSeq = false } = {}) {
+      const cur = V2.normalizeMutexGroup(current, 1);
+      const upper = Math.min(V2.MAX_MUTEX_GROUP, Math.max(5, cur, Number(maxInScope) || 5));
+      const opts = [];
+      for (let n = 1; n <= upper; n++) {
+        opts.push(`<option value="${n}" ${n === cur ? 'selected' : ''}>序号 ${n}（同选 ${n} 的项互斥单选）</option>`);
+      }
+      if (upper < V2.MAX_MUTEX_GROUP) {
+        opts.push(`<option value="${upper + 1}">+ 扩展为序号 ${upper + 1}</option>`);
+      }
+      if (allowAutoSeq) {
+        opts.push(`<option value="auto_seq">组内各选项依次设 1、2、3…（全多选叠加）</option>`);
+      }
+      return `<select id="${esc(elId)}" class="text-input">${opts.join('')}</select>
+        <div style="font-size:11px;color:var(--text-sec);margin-top:3px;">同号互斥单选 · 异号可同时选（仅后台可见）</div>`;
+    }
+
+    // ==================== 目录加载与持久化（优先调 v2 API，自动水合 L4 互斥序号） ====================
+    async function loadCatalog() {
+      try {
+        const data = await API.adminGetCatalog();
+        if (data && data.catalog && Array.isArray(data.catalog.services)) {
+          catalog = V2.hydrateCatalogMutexGroups(data.catalog);
+          markPreviewMode(false);
+        }
+      } catch (err) {
+        if (err && (err.status === 404 || err.status === 0)) {
+          catalog = V2.loadLocalCatalog();
+          markPreviewMode(true);
+        }
+      }
+      if (!catalog.services.some((s) => s.id === activeServiceId) && catalog.services[0]) {
+        activeServiceId = catalog.services[0].id;
+      }
+      renderL1Switcher();
+      syncOrderServiceFilter();
+    }
+
+    async function persistCatalog(toastMsg = '目录已保存并实时同步前台') {
+      const svc = getActiveService();
+      V2.syncCatalogDerivedModes(catalog);
+      V2.saveLocalMutexOverlay(catalog);
+      catalog = V2.saveLocalCatalog(catalog);
+      try {
+        if (svc) {
+          const data = await API.adminSaveServiceCatalog(svc.id, { catalog });
+          if (data && data.catalog && Array.isArray(data.catalog.services)) {
+            catalog = V2.hydrateCatalogMutexGroups(data.catalog);
+            V2.saveLocalCatalog(catalog);
+          }
+          if (data && data.prices && data.prices.prices) {
+            const clean = CALC.setActivePrices(data.prices.prices);
+            livePrices = { ...V2.buildMergedPriceMap(catalog, clean) };
+          }
+        }
+        markPreviewMode(false);
+      } catch (err) {
+        if (err && (err.status === 404 || err.status === 0)) {
+          markPreviewMode(true);
+        } else {
+          handleApiError(err, '目录同步失败');
+        }
+      }
+      syncPriceDraftWithCatalog();
+      renderL1Switcher();
+      syncOrderServiceFilter();
+      if (activeTab === 'catalog') renderCatalogTree();
+      if (activeTab === 'media') renderMedia();
+      if (activeTab === 'prices') renderPriceManager();
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    // ==================== 登录 / 退出 / 改密 ====================
+    async function checkAuth() {
+      try {
+        await API.adminMe();
+        enterAdmin();
+      } catch (err) {
+        if (err.status !== 401) showToast(err.message, true);
+        document.getElementById('login-mask').style.display = 'flex';
+      }
+    }
+
+    async function enterAdmin() {
+      authed = true;
+      document.getElementById('login-mask').style.display = 'none';
+      document.getElementById('login-pwd').value = '';
+      await loadCatalog();
+      await Promise.all([loadInventory(), loadOrders(), loadMedia(), loadPrices()]);
+      renderCatalogTree();
+    }
+
+    function startLockCountdown(sec) {
+      const tipEl = document.getElementById('login-lock-tip');
+      const btn = document.getElementById('btn-login');
+      let remain = Math.max(1, Number(sec) || 60);
+      clearInterval(lockTimer);
+      btn.disabled = true;
+      const tick = () => {
+        if (remain <= 0) {
+          clearInterval(lockTimer);
+          btn.disabled = false;
+          tipEl.textContent = '';
+          return;
+        }
+        tipEl.textContent = `输错次数过多，请 ${remain} 秒后再试`;
+        remain -= 1;
+      };
+      tick();
+      lockTimer = setInterval(tick, 1000);
+    }
+
+    async function doLogin() {
+      const btn = document.getElementById('btn-login');
+      if (btn.disabled) return;
+      const tipEl = document.getElementById('login-lock-tip');
+      const pwd = document.getElementById('login-pwd').value.trim();
+      if (!pwd) { tipEl.textContent = '请输入管理员密码'; return; }
+      await withBusy(btn, async () => {
+        try {
+          await API.adminLogin(pwd);
+          tipEl.textContent = '';
+          showToast('已进入海洋手柄工坊后台');
+          await enterAdmin();
+        } catch (err) {
+          if (err.status === 429) {
+            setTimeout(() => startLockCountdown(err.data.retryAfter), 0);
+            showToast('已暂时锁定，请稍后再试', true);
+          } else {
+            tipEl.textContent = err.message || '密码错误';
+            showToast('密码错误', true);
+          }
+        }
+      });
+    }
+
+    document.getElementById('btn-login').addEventListener('click', doLogin);
+    document.getElementById('login-pwd').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      try { await API.adminLogout(); } catch { /* ignore */ }
+      location.reload();
+    });
+    document.getElementById('btn-change-pwd').addEventListener('click', async () => {
+      const oldPwd = prompt('请输入当前管理员密码：');
+      if (oldPwd === null) return;
+      const newPwd = prompt('请输入新密码（4 ~ 64 位）：');
+      if (newPwd === null) return;
+      if (newPwd.trim().length < 4 || newPwd.trim().length > 64) { showToast('新密码长度需为 4 ~ 64 位', true); return; }
+      try {
+        await API.changePassword(oldPwd.trim(), newPwd.trim());
+        showToast('管理员密码已更新！');
+      } catch (err) { handleApiError(err, '修改密码失败'); }
+    });
+
+    // ==================== 顶部 L1 一级服务切换栏 ====================
+    function renderL1Switcher() {
+      const wrap = document.getElementById('l1-switcher-pills');
+      const services = catalog.services || [];
+      wrap.innerHTML = services.map((svc) => {
+        const isAct = svc.id === activeServiceId;
+        const isOff = svc.enabled === false;
+        const tagText = isOff ? '已下架' : (svc.status === 'live' ? '已上线' : '预留');
+        const tagCls = isOff ? 'off' : (svc.status === 'live' ? 'live' : '');
+        return `
+          <button type="button" class="l1-sw-btn ${isAct ? 'active' : ''} ${isOff ? 'is-off' : ''}" data-l1-id="${esc(svc.id)}">
+            <span>${esc(svc.name)}</span>
+            <span class="l1-sw-tag ${tagCls}">${tagText}</span>
+          </button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.l1-sw-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeServiceId = btn.getAttribute('data-l1-id');
+          mediaFilter = 'all';
+          priceFilter = 'all';
+          renderL1Switcher();
+          renderCatalogTree();
+          renderMedia();
+          syncPriceDraftWithCatalog();
+          renderPriceManager();
+        });
+      });
+
+      const cur = getActiveService();
+      const togBtn = document.getElementById('btn-toggle-l1');
+      if (cur && togBtn) {
+        const isOff = cur.enabled === false;
+        togBtn.textContent = isOff ? '重新上架服务' : '− 下架服务';
+        togBtn.className = `tbtn ${isOff ? 'restore' : 'danger'}`;
+      }
+    }
+
+    document.getElementById('btn-toggle-l1').addEventListener('click', () => {
+      const cur = getActiveService();
+      if (!cur) return;
+      const next = cur.enabled === false;
+      if (!next && !confirm(`确定下架一级服务「${cur.name}」吗？\n下架后前台首屏隐藏该入口，后台数据与历史订单完整保留，可随时一键重新上架。`)) return;
+      cur.enabled = next;
+      persistCatalog(next ? `服务「${cur.name}」已重新上架` : `服务「${cur.name}」已软下架`);
+    });
+
+    document.getElementById('btn-add-l1').addEventListener('click', () => {
+      openNodeEditor({
+        title: '新增一级服务板块（L1）',
+        fieldsHtml: `
+          <div><label class="field-label">服务名称 *</label><input id="ne-name" class="text-input" placeholder="如：Xbox 精英手柄改装" /></div>
+          <div><label class="field-label">首屏说明文案</label><input id="ne-sub" class="text-input" placeholder="简短介绍该服务的改装内容" /></div>
+          <div class="form-row-2">
+            <div><label class="field-label">基础套餐名称</label><input id="ne-base-name" class="text-input" value="基础套餐" /></div>
+            <div><label class="field-label">基础一口价 (元)</label><input id="ne-base-price" type="number" min="0" max="9999" class="text-input" value="0" /></div>
+          </div>
+          <div class="form-row-2">
+            <div><label class="field-label">服务状态</label>
+              <select id="ne-status" class="text-input">
+                <option value="reserved">预留筹备中（点开提示敬请期待）</option>
+                <option value="live">已上线（客户可点击进入选配）</option>
+              </select>
+            </div>
+            <div><label class="field-label">图标样式</label>
+              <select id="ne-icon" class="text-input">
+                <option value="ps4">经典手柄</option>
+                <option value="ps5">次世代手柄</option>
+                <option value="mail_in">寄改包裹</option>
+                <option value="repair">售后维修</option>
+              </select>
+            </div>
+          </div>`,
+        onSave: () => {
+          const name = document.getElementById('ne-name').value.trim();
+          if (!name) { showToast('请输入服务名称', true); return false; }
+          const id = V2.genId('svc');
+          const basePrice = Math.max(0, Math.round(Number(document.getElementById('ne-base-price').value) || 0));
+          catalog.services.push({
+            id,
+            name,
+            subtitle: document.getElementById('ne-sub').value.trim() || '全新业务板块',
+            status: document.getElementById('ne-status').value,
+            icon: document.getElementById('ne-icon').value,
+            basePackageName: document.getElementById('ne-base-name').value.trim() || '基础套餐',
+            basePackageDesc: '整机标配方案',
+            basePriceKey: `${id}_base`,
+            basePrice,
+            enabled: true,
+            sections: []
+          });
+          activeServiceId = id;
+          persistCatalog(`已新增一级服务「${name}」`);
+          return true;
+        }
+      });
+    });
+
+    document.getElementById('btn-edit-l1').addEventListener('click', () => {
+      const cur = getActiveService();
+      if (!cur) return;
+      openNodeEditor({
+        title: `编辑一级服务：${cur.name}`,
+        fieldsHtml: `
+          <div><label class="field-label">服务名称 *</label><input id="ne-name" class="text-input" value="${esc(cur.name)}" /></div>
+          <div><label class="field-label">首屏说明文案</label><input id="ne-sub" class="text-input" value="${esc(cur.subtitle || '')}" /></div>
+          <div class="form-row-2">
+            <div><label class="field-label">基础套餐名称</label><input id="ne-base-name" class="text-input" value="${esc(cur.basePackageName || '')}" /></div>
+            <div><label class="field-label">基础套餐说明</label><input id="ne-base-desc" class="text-input" value="${esc(cur.basePackageDesc || '')}" /></div>
+          </div>
+          <div class="form-row-2">
+            <div><label class="field-label">服务上线状态</label>
+              <select id="ne-status" class="text-input">
+                <option value="live" ${cur.status === 'live' ? 'selected' : ''}>已上线（可进入选配）</option>
+                <option value="reserved" ${cur.status !== 'live' ? 'selected' : ''}>预留筹备中（敬请期待）</option>
+              </select>
+            </div>
+            <div><label class="field-label">图标样式</label>
+              <select id="ne-icon" class="text-input">
+                <option value="ps4" ${cur.icon === 'ps4' ? 'selected' : ''}>经典手柄</option>
+                <option value="ps5" ${cur.icon === 'ps5' ? 'selected' : ''}>次世代手柄</option>
+                <option value="mail_in" ${cur.icon === 'mail_in' ? 'selected' : ''}>寄改包裹</option>
+                <option value="repair" ${cur.icon === 'repair' ? 'selected' : ''}>售后维修</option>
+              </select>
+            </div>
+          </div>`,
+        onSave: () => {
+          const name = document.getElementById('ne-name').value.trim();
+          if (!name) { showToast('服务名称不能为空', true); return false; }
+          cur.name = name;
+          cur.subtitle = document.getElementById('ne-sub').value.trim();
+          cur.basePackageName = document.getElementById('ne-base-name').value.trim() || cur.basePackageName;
+          cur.basePackageDesc = document.getElementById('ne-base-desc').value.trim();
+          cur.status = document.getElementById('ne-status').value;
+          cur.icon = document.getElementById('ne-icon').value;
+          persistCatalog(`已更新服务「${cur.name}」`);
+          return true;
+        }
+      });
+    });
+
+    // ==================== 通用节点编辑弹窗 ====================
+    function openNodeEditor({ title, fieldsHtml, onSave }) {
+      document.getElementById('node-editor-title').textContent = title;
+      const bodyEl = document.getElementById('node-editor-body');
+      bodyEl.innerHTML = fieldsHtml;
+      currentEditorSaveFn = onSave;
+      document.getElementById('node-editor-modal').classList.add('open');
+      bodyEl.scrollTop = 0;
+    }
+
+    function closeNodeEditor() {
+      document.getElementById('node-editor-modal').classList.remove('open');
+      currentEditorSaveFn = null;
+    }
+
+    ['btn-close-node-editor', 'btn-node-cancel'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', closeNodeEditor);
+    });
+    document.getElementById('node-editor-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'node-editor-modal') closeNodeEditor();
+    });
+    document.getElementById('btn-node-save').addEventListener('click', () => {
+      if (currentEditorSaveFn && currentEditorSaveFn() !== false) closeNodeEditor();
+    });
+
+    // ==================== 5 Tab 切换 ====================
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        activeTab = btn.getAttribute('data-tab');
+        document.getElementById('tab-orders').style.display = activeTab === 'orders' ? 'grid' : 'none';
+        document.getElementById('tab-catalog').style.display = activeTab === 'catalog' ? 'flex' : 'none';
+        document.getElementById('tab-media').style.display = activeTab === 'media' ? 'flex' : 'none';
+        document.getElementById('tab-prices').style.display = activeTab === 'prices' ? 'flex' : 'none';
+        document.getElementById('tab-inventory').style.display = activeTab === 'inventory' ? 'block' : 'none';
+
+        if (activeTab === 'catalog') renderCatalogTree();
+        if (activeTab === 'media') loadMedia();
+        if (activeTab === 'inventory') loadInventory();
+        if (activeTab === 'prices') {
+          if (getChangedPriceItems().length === 0) loadPrices();
+          else renderPriceManager();
+        }
+        syncPriceSaveBar();
+      });
+    });
+
+    // ==================== Tab 1: 订单出单台（含 L1 服务筛选、已收货状态、后台带标号详情、安全删单） ====================
+    function syncOrderServiceFilter() {
+      const sel = document.getElementById('filter-service');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">全部服务类型</option>' + (catalog.services || []).map((s) =>
+        `<option value="${esc(s.id)}" ${cur === s.id ? 'selected' : ''}>${esc(s.name)}</option>`
+      ).join('');
+    }
+
+    function statusClass(st) {
+      if (st === '已锁单备料') return 'st-locked';
+      if (st === '装机中') return 'st-building';
+      if (st === '已发货') return 'st-shipped';
+      if (st === '已收货') return 'st-received';
+      if (st === '已取消') return 'st-cancelled';
+      return 'st-pending';
+    }
+
+    function sortOrders(list) {
+      return list.slice().sort((a, b) => {
+        const ma = a.customerModified ? 1 : 0;
+        const mb = b.customerModified ? 1 : 0;
+        if (ma !== mb) return mb - ma;
+        return String(b.createdAt).localeCompare(String(a.createdAt));
+      });
+    }
+
+    async function loadOrders({ keepDetail = false } = {}) {
+      if (!authed) return;
+      const reqId = ++listReqSeq;
+      try { lastStamp = (await API.ordersStamp()).stamp || ''; } catch { lastStamp = ''; }
+      const q = (document.getElementById('search-order').value || '').trim();
+      const status = document.getElementById('filter-status').value || '';
+      const serviceType = document.getElementById('filter-service').value || '';
+      let serverOrders = [];
+      try {
+        const data = await API.listOrders({ q, status, serviceType });
+        if (reqId !== listReqSeq) return;
+        serverOrders = Array.isArray(data.orders) ? data.orders : [];
+      } catch (err) {
+        handleApiError(err, '订单列表加载失败');
+        return;
+      }
+
+      ordersCache = sortOrders(serverOrders);
+      renderOrders({ keepDetail });
+    }
+
+    function upsertOrderCache(order) {
+      if (!order) return;
+      const idx = ordersCache.findIndex((o) => o.id === order.id);
+      if (idx >= 0) ordersCache[idx] = order;
+      if (order.isPreviewOrder) {
+        const list = V2.loadLocalPreviewOrders();
+        V2.saveLocalPreviewOrders(list.map((x) => (x.id === order.id ? order : x)));
+      }
+    }
+
+    function renderOrders({ keepDetail = false } = {}) {
+      const orders = ordersCache;
+      document.getElementById('order-count').textContent = `${orders.length} 单`;
+      const listEl = document.getElementById('order-list');
+      if (!orders.length) {
+        listEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--text-muted);font-size:13px;">暂无匹配配置单</div>';
+        selectedOrderId = null;
+        renderOrderDetail();
+        return;
+      }
+      if (!selectedOrderId || !orders.some((o) => o.id === selectedOrderId)) {
+        selectedOrderId = orders[0].id;
+        keepDetail = false;
+      }
+
+      listEl.innerHTML = orders.map((o) => {
+        const finalPrice = CALC.calcFinalPrice(o.totalPrice, o.adminAdjust);
+        const dt = CALC.formatTime(o.createdAt);
+        const svcObj = (catalog.services || []).find((s) => s.id === (o.serviceType || 'ps4_mod'));
+        const svcTag = svcObj ? svcObj.name.replace(/手柄改装$/, '') : 'PS4';
+        return `
+          <div class="order-item ${o.id === selectedOrderId ? 'active' : ''} ${o.customerModified ? 'modified' : ''}" data-oid="${esc(o.id)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+              <strong style="font-size:13px;color:var(--ocean-navy);">
+                ${esc(o.code)}
+                <span class="svc-mini-tag">${esc(svcTag)}</span>
+                ${(o.version || 1) > 1 ? `<span class="ver-tag">v${o.version}</span>` : ''}
+                ${o.customerModified ? `<span class="mod-badge ${o.customerAction === 'cancel' ? 'cancel' : ''}">${o.customerAction === 'cancel' ? '已取消' : '已修改'}</span>` : ''}
+              </strong>
+              <span class="status-pill ${statusClass(o.status)}">${esc(o.status)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-sec);">
+              <span>${esc(o.customerName)}${o.contact ? ` · ${esc(o.contact)}` : ''}</span>
+              <strong style="color:var(--ocean-primary);font-size:14px;">¥${finalPrice}</strong>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${esc(dt)}${o.stockDeducted ? ' · 已扣库存' : ''}${o.isPreviewOrder ? ' · 动态预览单' : ''}</div>
+          </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('.order-item').forEach((el) => {
+        el.addEventListener('click', async () => {
+          const oid = el.getAttribute('data-oid');
+          const scrollDetailOnMobile = () => {
+            if (window.innerWidth <= 720) {
+              const panel = document.getElementById('order-detail-panel');
+              if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          };
+          if (oid === selectedOrderId) {
+            scrollDetailOnMobile();
+            return;
+          }
+          await flushDetailInputs();
+          selectedOrderId = oid;
+          renderOrders();
+          scrollDetailOnMobile();
+        });
+      });
+
+      if (keepDetail && isDetailDirty()) return;
+      renderOrderDetail();
+    }
+
+    function readDetailInputs() {
+      const adjEl = document.getElementById('inp-adj');
+      const noteEl = document.getElementById('inp-adj-note');
+      const swEl = document.getElementById('inp-sw-note');
+      if (!adjEl || !noteEl || !swEl) return null;
+      const adj = Number(adjEl.value);
+      return {
+        adminAdjust: Number.isFinite(adj) ? Math.round(adj * 100) / 100 : 0,
+        adminAdjustNote: noteEl.value.trim(),
+        internalSwitchNote: swEl.value.trim()
+      };
+    }
+
+    function isDetailDirty() {
+      const order = ordersCache.find((o) => o.id === selectedOrderId);
+      const vals = readDetailInputs();
+      if (!order || !vals) return false;
+      const active = document.activeElement;
+      if (active && ['inp-adj', 'inp-adj-note', 'inp-sw-note'].includes(active.id)) return true;
+      return vals.adminAdjust !== (Number(order.adminAdjust) || 0)
+        || vals.adminAdjustNote !== (order.adminAdjustNote || '')
+        || vals.internalSwitchNote !== (order.internalSwitchNote || '');
+    }
+
+    async function flushDetailInputs({ force = false } = {}) {
+      if (!selectedOrderId) return true;
+      const order = ordersCache.find((o) => o.id === selectedOrderId);
+      const vals = readDetailInputs();
+      if (!order || !vals) return true;
+      const changed = vals.adminAdjust !== (Number(order.adminAdjust) || 0)
+        || vals.adminAdjustNote !== (order.adminAdjustNote || '')
+        || vals.internalSwitchNote !== (order.internalSwitchNote || '');
+      if (!changed && !force) return true;
+      if (order.isPreviewOrder) {
+        upsertOrderCache({ ...order, ...vals, updatedAt: new Date().toISOString() });
+        return true;
+      }
+      try {
+        const data = await API.updateOrder(order.id, vals);
+        upsertOrderCache(data.order);
+        return true;
+      } catch (err) {
+        handleApiError(err, '微调保存失败');
+        return false;
+      }
+    }
+
+    function renderOrderDetail() {
+      const order = ordersCache.find((o) => o.id === selectedOrderId);
+      if (!order) {
+        document.getElementById('detail-title').textContent = '请选择左侧订单';
+        document.getElementById('detail-head-actions').innerHTML = '';
+        document.getElementById('detail-body').innerHTML =
+          '<div style="padding:40px;text-align:center;color:var(--text-muted);">点击左侧订单即可查看配置详情、BOM 拆解与库存预警</div>';
+        return;
+      }
+
+      const svc = (catalog.services || []).find((s) => s.id === (order.serviceType || 'ps4_mod')) || catalog.services[0];
+      const bom = Array.isArray(order.bom)
+        ? order.bom
+        : (order.v2State ? V2.buildBomService(svc, order.v2State) : CALC.buildBom(order.state));
+      const invMap = new Map(getAllInventory().map((i) => [i.code, i]));
+      const finalPrice = CALC.calcFinalPrice(order.totalPrice, order.adminAdjust);
+
+      // 后台专属带互斥序号配置明细（严禁展示于 C 端和对客复制文本）
+      const numberedSummary = V2.buildAdminNumberedSummary(svc, order.v2State || order.state, (order.quote && order.quote.prices) || CALC.prices);
+      const numberedHtml = numberedSummary.map((r) => {
+        const isAddon = r.kind !== '标配';
+        const itemNumBadge = r.itemNum ? mutexBadgeHtml(r.itemNum) : '';
+        const optsHtml = (r.optBadges || []).map((ob) =>
+          `${ob.num ? mutexBadgeHtml(ob.num, { sub: true }) : ''}<span>${esc(ob.text)}</span>`
+        ).join(' ');
+        const priceTag = r.isSelf
+          ? '<span class="tree-meta-chip self">自购</span>'
+          : (isAddon ? (r.price > 0 ? `<span class="tree-meta-chip price">+¥${r.price}</span>` : '<span class="tree-meta-chip free">限时免费</span>') : '');
+        return `
+          <div class="admin-cfg-row ${isAddon ? 'is-addon' : ''}">
+            <span class="part-tag">${esc(r.partName)}</span>
+            ${itemNumBadge}
+            <strong>${esc(r.itemName)}</strong>
+            ${optsHtml}
+            ${priceTag}
+          </div>`;
+      }).join('');
+
+      document.getElementById('detail-title').textContent = `${order.code} · ${order.customerName}`;
+      document.getElementById('detail-head-actions').innerHTML = `
+        <select id="sel-status" class="text-input compact" style="width:auto;">
+          ${window.JH_CONFIG.orderStatuses.map((s) => `<option value="${s}" ${order.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+        <button type="button" class="btn-ghost" id="btn-del-order" style="color:var(--danger);">删除</button>
+      `;
+
+      const bomRows = bom.map((b) => {
+        const item = invMap.get(b.code) || { name: b.code, unit: '件', stock: 0 };
+        const remain = item.stock - b.qty;
+        const shortage = !order.stockDeducted && remain < 0;
+        return `
+          <tr class="${shortage ? 'shortage-row' : ''}">
+            <td><code>${esc(b.code)}</code></td>
+            <td>${esc(item.name)}${b.notes && b.notes.length ? ` <span style="font-size:11.5px;opacity:0.8;">(${esc(b.notes.join(' + '))})</span>` : ''}</td>
+            <td><strong>${b.qty} ${esc(item.unit)}</strong></td>
+            <td>${item.stock} ${esc(item.unit)}</td>
+            <td>${order.stockDeducted
+              ? '<span class="badge-ok">已扣减</span>'
+              : (shortage ? `<span class="badge-short">⚠ 待采购：缺 ${Math.abs(remain)}</span>` : '<span class="badge-ok">库存充足</span>')}</td>
+          </tr>`;
+      }).join('');
+
+      const ver = Number(order.version) || 1;
+      const isCancelled = order.status === '已取消';
+      const modBanner = order.customerModified ? `
+        <div class="mod-banner ${order.customerAction === 'cancel' ? 'cancel' : ''}">
+          <div class="mod-banner-head">
+            <div>
+              <div class="mod-banner-title">${order.customerAction === 'cancel'
+                ? `⚠ 客户已于 ${esc(CALC.formatTime(order.customerModifiedAt))} 取消该订单`
+                : `⚠ 客户已于 ${esc(CALC.formatTime(order.customerModifiedAt))} 修改配置（第 ${ver} 版），请重新核对`}</div>
+              <div class="mod-banner-sub">核对无误后点「已核对」，或直接锁单。</div>
+            </div>
+            <button type="button" class="btn-secondary compact-btn" id="btn-ack">已核对</button>
+          </div>
+          <div id="mod-diff"></div>
+        </div>` : '';
+
+      document.getElementById('detail-body').innerHTML = `
+        ${modBanner}
+        <div class="kv-grid">
+          <div class="kv-box"><div class="kv-lbl">客户昵称</div><div class="kv-val">${esc(order.customerName)}</div></div>
+          <div class="kv-box"><div class="kv-lbl">套餐 + 加配</div><div class="kv-val">¥${order.basePrice} + ¥${order.addonTotal}</div></div>
+          <div class="kv-box"><div class="kv-lbl">最终确认总价</div><div class="kv-val" style="color:var(--ocean-primary);">¥${finalPrice}</div></div>
+        </div>
+        <div class="info-line">
+          <span>服务：<b>${esc(svc ? svc.name : 'PS4版型手柄改装')}</b></span>
+          <span>联系方式：<b>${order.contact ? esc(order.contact) : '未填写'}</b></span>
+          <span>查询码：<span class="pin-val">${esc(order.pin || '——')}</span> ${order.isPreviewOrder ? '' : '<button type="button" class="link-btn" id="btn-reset-pin">重置</button>'}</span>
+          <span>状态：<b>${esc(order.status)}</b>${!V2.isActiveOrderStatus(order.status) ? '（不占 3 单额度）' : '（占额进行中）'}</span>
+        </div>
+        ${order.remark ? `<div style="padding:10px 12px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:12.5px;color:#92400e;"><b>客户特殊备注：</b>${esc(order.remark)}</div>` : ''}
+
+        <div class="admin-cfg-box">
+          <div class="admin-cfg-head">
+            <span>内部配置摘要（含后台全层级标号）</span>
+            <span style="font-size:11px;font-weight:600;color:var(--text-sec);">仅后台可见 · 复制对客确认单自动隐藏标号</span>
+          </div>
+          <div class="admin-cfg-list">${numberedHtml || '<div class="rev-empty">无配置明细</div>'}</div>
+        </div>
+
+        <div class="adjust-row">
+          <div><label class="field-label">后台调价 (元)</label><input type="number" id="inp-adj" class="text-input compact" step="0.01" value="${Number(order.adminAdjust) || 0}" /></div>
+          <div><label class="field-label">调价说明</label><input type="text" id="inp-adj-note" class="text-input compact" maxlength="60" value="${esc(order.adminAdjustNote || '')}" placeholder="如：减配小肩 -50" /></div>
+          <div><label class="field-label">内部装机备注</label><input type="text" id="inp-sw-note" class="text-input compact" maxlength="80" value="${esc(order.internalSwitchNote || '')}" placeholder="如：扳机装凯华黑曼巴" /></div>
+        </div>
+
+        <div>
+          <div style="font-size:13.5px;font-weight:800;color:var(--ocean-navy);margin-bottom:8px;">内部自动拆解 BOM 物料与库存核验</div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>编码</th><th>物料与用途（同物料已合并）</th><th>本单需求</th><th>当前库存</th><th>状态</th></tr></thead>
+              <tbody>${bomRows || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">无需扣减库存物料</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--line-inner);">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" id="btn-save-adj">保存微调</button>
+            <button type="button" class="btn-secondary" id="btn-copy-confirm">复制对客确认单（无标号）</button>
+          </div>
+          ${order.isPreviewOrder ? '' : `
+          <button type="button" class="btn-primary" id="btn-deduct-stock" ${isCancelled && !order.stockDeducted ? 'disabled style="opacity:0.5;"' : ''}>
+            ${order.stockDeducted ? '已锁单并扣库存（点此撤销）' : (isCancelled ? '已取消（改回待确认后可锁单）' : '一键锁单并扣减库存')}
+          </button>`}
+        </div>
+        <div id="rev-history-box" ${ver <= 1 ? 'hidden' : ''}></div>
+      `;
+
+      // 状态变更（含 已收货）
+      document.getElementById('sel-status').addEventListener('change', async (e) => {
+        const sel = e.target;
+        const newStatus = sel.value;
+        if (order.isPreviewOrder) {
+          upsertOrderCache({ ...order, status: newStatus, editable: newStatus === '待确认', updatedAt: new Date().toISOString() });
+          renderOrders();
+          showToast(`状态已更新为：${newStatus}${newStatus === '已收货' ? '（客户下单额度已释放）' : ''}`);
+          return;
+        }
+        sel.disabled = true;
+        try {
+          const vals = readDetailInputs() || {};
+          const data = await API.updateOrder(order.id, { ...vals, status: newStatus });
+          upsertOrderCache(data.order);
+          renderOrders();
+          showToast(`状态已更新为：${newStatus}${newStatus === '已收货' ? '（客户下单额度已释放）' : ''}`);
+        } catch (err) {
+          sel.value = order.status;
+          handleApiError(err, '状态更新失败');
+        } finally {
+          if (sel.isConnected) sel.disabled = false;
+        }
+      });
+
+      // 删除订单（关键红线：已发货 与 已收货 绝不归还库存！）
+      document.getElementById('btn-del-order').addEventListener('click', (e) => {
+        const willRestore = order.stockDeducted && order.status !== '已发货' && order.status !== '已收货';
+        const tip = willRestore
+          ? `订单 ${order.code} 已扣减库存，删除后将自动归还所扣物料库存。确定删除吗？`
+          : (order.status === '已收货' || order.status === '已发货')
+            ? `确定删除「${order.status}」订单 ${order.code} 吗？（已寄出/已收货订单删除不会归还物料库存）`
+            : `确定删除订单 ${order.code} 吗？`;
+        if (!confirm(tip)) return;
+        if (order.isPreviewOrder) {
+          V2.saveLocalPreviewOrders(V2.loadLocalPreviewOrders().filter((x) => x.id !== order.id));
+          ordersCache = ordersCache.filter((o) => o.id !== order.id);
+          selectedOrderId = null;
+          renderOrders();
+          showToast('预览订单已删除');
+          return;
+        }
+        withBusy(e.currentTarget, async () => {
+          try {
+            const data = await API.deleteOrder(order.id);
+            ordersCache = ordersCache.filter((o) => o.id !== order.id);
+            selectedOrderId = null;
+            if (Array.isArray(data.inventory)) { inventoryCache = data.inventory; renderInventory(); }
+            renderOrders();
+            showToast(data.restoredStock ? '订单已删除，所扣库存已自动归还' : '订单已删除');
+          } catch (err) { handleApiError(err, '删除失败'); }
+        });
+      });
+
+      const ackBtn = document.getElementById('btn-ack');
+      if (ackBtn) {
+        ackBtn.addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
+          try {
+            const data = await API.ackOrder(order.id);
+            upsertOrderCache(data.order);
+            ordersCache = sortOrders(ordersCache);
+            renderOrders();
+            showToast('已标记为已核对');
+          } catch (err) { handleApiError(err, '操作失败'); }
+        }));
+      }
+
+      const resetPinBtn = document.getElementById('btn-reset-pin');
+      if (resetPinBtn) {
+        resetPinBtn.addEventListener('click', async () => {
+          if (!confirm(`为 ${order.code} 重新生成查询码？旧码将立即失效。`)) return;
+          try {
+            const data = await API.resetPin(order.id);
+            upsertOrderCache(data.order);
+            renderOrderDetail();
+            showToast(`新查询码：${data.order.pin}`);
+          } catch (err) { handleApiError(err, '重置失败'); }
+        });
+      }
+
+      document.getElementById('btn-save-adj').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
+        if (await flushDetailInputs({ force: true })) {
+          renderOrders();
+          showToast('后台微调已保存');
+        }
+      }));
+
+      // 复制对客确认单（严格不含任何后台标号）
+      document.getElementById('btn-copy-confirm').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
+        if (!(await flushDetailInputs())) return;
+        const fresh = ordersCache.find((o) => o.id === order.id) || order;
+        const text = CALC.formatCustomerText(fresh);
+        try { await navigator.clipboard.writeText(text); } catch { /* ignore */ }
+        showToast('对客确认单已复制（不含后台标号）');
+      }));
+
+      const deductBtn = document.getElementById('btn-deduct-stock');
+      if (deductBtn) {
+        deductBtn.addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
+          try {
+            const data = await API.toggleStock(order.id, { ...(readDetailInputs() || {}), expectDeducted: order.stockDeducted, expectVersion: order.version });
+            upsertOrderCache(data.order);
+            if (Array.isArray(data.inventory)) { inventoryCache = data.inventory; renderInventory(); }
+            renderOrders();
+            showToast(data.order.stockDeducted ? '已锁单并自动扣减库存！' : '已撤销库存扣减');
+          } catch (err) { handleApiError(err, '库存操作失败'); }
+        }));
+      }
+
+      if (!order.isPreviewOrder && (order.customerModified || ver > 1)) {
+        loadAndRenderOrderRevisions(order, svc);
+      }
+    }
+
+    function computeRevisionDiffRows(svc, prevRev, curRev, pricesMap) {
+      const rows = [];
+      if (!prevRev || !curRev) return rows;
+      if ((prevRev.customerName || '') !== (curRev.customerName || '')) {
+        rows.push({ part: '客户昵称', before: prevRev.customerName || '（空）', after: curRev.customerName || '（空）' });
+      }
+      if ((prevRev.contact || '') !== (curRev.contact || '')) {
+        rows.push({ part: '联系方式', before: prevRev.contact || '（空）', after: curRev.contact || '（空）' });
+      }
+      if ((prevRev.remark || '') !== (curRev.remark || '')) {
+        rows.push({ part: '特殊备注', before: prevRev.remark || '（无）', after: curRev.remark || '（无）' });
+      }
+      const prevDyn = V2.ensureDynState(prevRev.v2State || prevRev.state, svc);
+      const curDyn = V2.ensureDynState(curRev.v2State || curRev.state, svc);
+      const cfgDiff = V2.diffDynamicStates(svc, prevDyn, curDyn, pricesMap, pricesMap);
+      cfgDiff.forEach((d) => rows.push(d));
+      return rows;
+    }
+
+    function renderAdminDiffListHtml(rows) {
+      if (!rows || !rows.length) return '<div class="rev-empty">仅更新保存时间，无配置或备注字段差异</div>';
+      return `<ul class="admin-diff-list">${rows.map((d) => `
+        <li class="admin-diff-row">
+          <span class="admin-diff-part">${esc(d.part)}</span>
+          <span class="admin-diff-before">${esc(d.before)}</span>
+          <span style="color:var(--text-sec);">→</span>
+          <span class="admin-diff-after">${esc(d.after)}</span>
+        </li>`).join('')}</ul>`;
+    }
+
+    async function loadAndRenderOrderRevisions(order, svc) {
+      const cacheKey = `${order.id}:${order.version}`;
+      let revisions = revCache.get(cacheKey);
+      if (!revisions) {
+        try {
+          const data = await API.getRevisions(order.id);
+          revisions = Array.isArray(data.revisions) ? data.revisions : [];
+          revCache.set(cacheKey, revisions);
+        } catch {
+          return;
+        }
+      }
+      if (selectedOrderId !== order.id) return;
+
+      const pricesMap = V2.buildMergedPriceMap(catalog, (order.quote && order.quote.prices) || livePrices);
+      // 按版本号降序（最新在前）
+      const sorted = revisions.slice().sort((a, b) => Number(b.version) - Number(a.version));
+
+      const modDiffEl = document.getElementById('mod-diff');
+      if (modDiffEl && order.customerModified && order.customerAction !== 'cancel' && sorted.length >= 2) {
+        const latestDiff = computeRevisionDiffRows(svc, sorted[1], sorted[0], pricesMap);
+        modDiffEl.innerHTML = renderAdminDiffListHtml(latestDiff);
+      }
+
+      const revBox = document.getElementById('rev-history-box');
+      if (revBox && sorted.length > 1) {
+        const actionLbl = (act) => (act === 'create' ? '创建配置单' : (act === 'cancel' ? '客户取消订单' : '客户修改配置'));
+        const itemsHtml = sorted.map((rev, idx) => {
+          const prev = sorted[idx + 1] || null;
+          const diffHtml = prev && rev.action === 'edit'
+            ? renderAdminDiffListHtml(computeRevisionDiffRows(svc, prev, rev, pricesMap))
+            : '';
+          return `
+            <div class="rev-item">
+              <div class="rev-item-head">
+                <span><b>第 ${Number(rev.version) || 1} 版</b> · ${esc(actionLbl(rev.action))} · ${esc(rev.customerName || '匿名客户')}</span>
+                <span>${esc(CALC.formatTime(rev.at))} · ¥${Number(rev.totalPrice) || 0}</span>
+              </div>
+              ${diffHtml}
+            </div>`;
+        }).join('');
+        revBox.hidden = false;
+        revBox.innerHTML = `
+          <details class="rev-details">
+            <summary>历史修订记录（共 ${sorted.length} 版 · 点击展开）</summary>
+            ${itemsHtml}
+          </details>`;
+      }
+    }
+
+    // ==================== Tab 2: 选配分级管理（L1 -> L2 -> L3 -> L4 全层级 CRUD + 标号） ====================
+    document.getElementById('cat-filter-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cfilter]');
+      if (!btn) return;
+      catalogFilter = btn.getAttribute('data-cfilter');
+      document.querySelectorAll('#cat-filter-pills .price-filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      renderCatalogTree();
+    });
+
+    document.getElementById('btn-reset-catalog').addEventListener('click', async () => {
+      if (!confirm('确定将全站选配分级目录恢复为 v2.0 默认出厂结构吗？此操作会同步更新云端目录。')) return;
+      catalog = V2.resetLocalCatalog();
+      activeServiceId = 'ps4_mod';
+      await persistCatalog('已恢复默认选配分级目录并同步云端');
+    });
+
+    function moveInArray(arr, idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return false;
+      const tmp = arr[idx];
+      arr[idx] = arr[target];
+      arr[target] = tmp;
+      return true;
+    }
+
+    function invOptionsHtml(selectedCode) {
+      const allInv = getAllInventory();
+      return `<option value="">不扣库存（仅出单展示）</option>` + allInv.map((it) =>
+        `<option value="${esc(it.code)}" ${selectedCode === it.code ? 'selected' : ''}>${esc(it.code)} · ${esc(it.name)}</option>`
+      ).join('');
+    }
+
+    function passCatFilter(enabled) {
+      if (catalogFilter === 'enabled') return enabled !== false;
+      if (catalogFilter === 'disabled') return enabled === false;
+      return true;
+    }
+
+    function renderOptionGroupTreeHtml(og, nums, ctxPath, ownerMaxMg = 5) {
+      const isOff = og.enabled === false;
+      const gSaved = nums.optGroupSavedNum.get(og.id) || V2.normalizeMutexGroup(og.mutexGroup, 1);
+      const gInfo = nums.optGroupNum.get(og.id);
+      const gNumText = isOff
+        ? mutexBadgeHtml(null, { off: true, savedNum: gSaved })
+        : (gInfo && Array.isArray(gInfo.groups) && gInfo.groups.length > 1
+          ? gInfo.groups.map((n) => mutexBadgeHtml(n, { sub: true })).join('')
+          : mutexBadgeHtml((gInfo && gInfo.num) || gSaved, { sub: true }));
+      const opts = (og.options || []).filter((o) => catalogFilter === 'all' || passCatFilter(o.enabled));
+      const chipsHtml = opts.map((o) => {
+        const oOff = o.enabled === false;
+        const oSaved = nums.optSavedNum.get(o.id) || gSaved;
+        const oNum = nums.optNum.get(o.id);
+        const badge = oOff
+          ? `<span class="num-badge off">下架·${oSaved}</span>`
+          : mutexBadgeHtml(oNum || oSaved, { sub: true });
+        const dot = o.color ? `<span class="color-dot" style="background:${esc(o.color)};margin-right:1px;"></span>` : '';
+        const multTxt = Number(o.priceMult) > 1 ? ` ×${o.priceMult}` : '';
+        return `
+          <span class="tree-opt-chip ${oOff ? 'is-off' : ''}">
+            ${badge}${dot}<span>${esc(o.label)}${multTxt}</span>
+            <button type="button" class="tree-opt-chip-btn" title="编辑/改名/改互斥序号" data-act="edit-opt" data-path="${esc(ctxPath)}|${esc(og.id)}|${esc(o.id)}">✎</button>
+            <button type="button" class="tree-opt-chip-btn ${oOff ? '' : 'del'}" title="${oOff ? '重新上架' : '软下架'}" data-act="toggle-opt" data-path="${esc(ctxPath)}|${esc(og.id)}|${esc(o.id)}">${oOff ? '↺' : '−'}</button>
+          </span>`;
+      }).join('');
+
+      const tierPrice = og.priceKey ? `<span class="tree-meta-chip price">+¥${V2.resolveNodePrice(og, draftPrices)}</span>` : '';
+      const ogPicker = renderInlineMutexPicker({
+        current: gSaved,
+        maxInScope: ownerMaxMg,
+        act: 'set-og-mg',
+        extAct: 'ext-og-mg',
+        path: `${ctxPath}|${og.id}`,
+        compact: true,
+        label: '组序号'
+      });
+
+      return `
+        <div class="tree-og-box ${isOff ? 'is-off' : ''}">
+          <div class="tree-og-head">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              ${gNumText}
+              <span>${esc(og.name)}</span>
+              ${og.required ? '<span class="tree-meta-chip">必选</span>' : ''}
+              ${tierPrice}
+              ${ogPicker}
+            </div>
+            <div class="tree-mini-actions">
+              <button type="button" class="tbtn add" data-act="add-opt" data-path="${esc(ctxPath)}|${esc(og.id)}">+ 加选项</button>
+              <button type="button" class="tbtn" data-act="edit-og" data-path="${esc(ctxPath)}|${esc(og.id)}">编辑组</button>
+              <button type="button" class="tbtn ${isOff ? 'restore' : 'danger'}" data-act="toggle-og" data-path="${esc(ctxPath)}|${esc(og.id)}">${isOff ? '重新上架' : '− 下架'}</button>
+            </div>
+          </div>
+          <div class="tree-opt-list">${chipsHtml || '<span style="font-size:11px;color:var(--text-muted);">暂无选项</span>'}</div>
+        </div>`;
+    }
+
+    function renderCatalogTree() {
+      const svc = getActiveService();
+      const rootEl = document.getElementById('catalog-tree-root');
+      if (!svc || !rootEl) return;
+      document.getElementById('cat-svc-heading').textContent = `选配分级管理 · ${svc.name}`;
+      const nums = V2.computeServiceNumbers(svc);
+      const prices = V2.buildMergedPriceMap(catalog, livePrices);
+      const sections = svc.sections || [];
+
+      if (!sections.length) {
+        rootEl.innerHTML = `<div class="price-empty-filter">「${esc(svc.name)}」尚未添加二级大类（L2），点击右上角「+ 新增二级大类 (L2)」即可零代码搭建独立选配表。</div>`;
+        return;
+      }
+
+      const html = sections.map((sec, sIdx) => {
+        const sOff = sec.enabled === false;
+        if (catalogFilter === 'enabled' && sOff) return '';
+        const parts = (sec.parts || []).filter((p) => catalogFilter === 'all' || (catalogFilter === 'enabled' ? p.enabled !== false : true));
+        if (catalogFilter === 'disabled' && !sOff && !JSON.stringify(sec).includes('"enabled":false')) return '';
+
+        const partsHtml = parts.map((part, pIdx) => {
+          const pOff = part.enabled === false;
+          const stdExists = Boolean(part.standard && part.standard.exists && part.standard.item);
+          const stdItem = stdExists ? part.standard.item : null;
+          const stdMaxMg = stdItem ? maxMgInOwner(stdItem) : 5;
+          const stdGroupsHtml = stdItem
+            ? (stdItem.optionGroups || []).map((og) => renderOptionGroupTreeHtml(og, nums, `std|${sec.id}|${part.id}`, stdMaxMg)).join('')
+            : '';
+
+          const partMaxMg = maxMgInPart(part);
+          const addonGroups = part.hasAddons === false ? [] : (part.addonGroups || []);
+          const addonsHtml = part.hasAddons === false
+            ? '<div style="font-size:12px;color:var(--text-muted);padding:10px;text-align:center;">已配置为「无加配项」（前台不展示加配框）</div>'
+            : (addonGroups.map((grp) => {
+              const gOff = grp.enabled === false;
+              const gNum = nums.addonGroupNum.get(grp.id);
+              const gNumBadges = gOff
+                ? '<span class="num-badge off">已下架</span>'
+                : (gNum && Array.isArray(gNum.groups)
+                  ? gNum.groups.map((n) => mutexBadgeHtml(n)).join('')
+                  : '');
+              // 预览当前框内由 L4 互斥序号驱动的 C 端行为
+              const activeItemsInGrp = (grp.items || []).filter((x) => x.enabled !== false);
+              const grpMgCounts = new Map();
+              activeItemsInGrp.forEach((x) => {
+                const m = nums.itemNum.get(x.id) || 1;
+                grpMgCounts.set(m, (grpMgCounts.get(m) || 0) + 1);
+              });
+              let derivedModeLabel = '待添加配件';
+              if (activeItemsInGrp.length > 0) {
+                const vals = Array.from(grpMgCounts.values());
+                if (grpMgCounts.size === 1) derivedModeLabel = activeItemsInGrp.length >= 2 ? '前台:互斥单选' : '前台:按需勾选';
+                else if (vals.every((c) => c === 1)) derivedModeLabel = '前台:全多选叠加';
+                else derivedModeLabel = '前台:按组单选·异号叠加';
+              }
+
+              const itemsHtml = (grp.items || []).map((it, iIdx) => {
+                const itOff = it.enabled === false;
+                if (catalogFilter === 'enabled' && itOff) return '';
+                const itSavedNum = nums.itemSavedNum.get(it.id) || V2.normalizeMutexGroup(it.mutexGroup, 1);
+                const itNum = nums.itemNum.get(it.id);
+                const numPill = mutexBadgeHtml(itNum, { off: itOff, savedNum: itSavedNum });
+                const itRel = it.relation || grp.relation || 'replace';
+                const relChip = V2.isReplaceRelation(itRel)
+                  ? '<span class="tree-meta-chip">替换标配</span>'
+                  : '<span class="tree-meta-chip free">叠加标配</span>';
+                let priceChip = '';
+                if (it.isSelf) priceChip = '<span class="tree-meta-chip self">自购</span>';
+                else if (it.pricingMode === 'by_option_tier') priceChip = '<span class="tree-meta-chip price">分档计价</span>';
+                else {
+                  const p = V2.resolveNodePrice(it, prices);
+                  priceChip = p === 0
+                    ? '<span class="tree-meta-chip free">¥0 限时免费</span>'
+                    : `<span class="tree-meta-chip price">+¥${p}${it.unit && it.unit.startsWith('/') ? it.unit : ''}</span>`;
+                }
+                const bomChip = it.bomCode ? `<span class="tree-meta-chip">库存:${esc(it.bomCode)}</span>` : '<span class="tree-meta-chip">不扣库存</span>';
+                const itMaxMg = maxMgInOwner(it);
+                const subOgs = (it.optionGroups || []).map((og) => renderOptionGroupTreeHtml(og, nums, `addon|${sec.id}|${part.id}|${grp.id}|${it.id}`, itMaxMg)).join('');
+                const l4Picker = renderInlineMutexPicker({
+                  current: itSavedNum,
+                  maxInScope: partMaxMg,
+                  act: 'set-l4-mg',
+                  extAct: 'ext-l4-mg',
+                  path: `${sec.id}|${part.id}|${grp.id}|${it.id}`,
+                  label: '互斥序号'
+                });
+                return `
+                  <div class="tree-l4-row ${itOff ? 'is-off' : ''}">
+                    <div class="tree-l4-top">
+                      <div class="tree-l4-left">
+                        <span class="tree-lvl-tag l4">L4</span>
+                        ${numPill}
+                        <strong style="font-size:13px;color:var(--ocean-navy);">${esc(it.name)}</strong>
+                        ${it.subHint ? `<span style="font-size:11.5px;color:var(--text-sec);">(${esc(it.subHint)})</span>` : ''}
+                        ${relChip}
+                        ${priceChip}
+                        ${bomChip}
+                        ${it.hasNote ? '<span class="tree-meta-chip">含备注框</span>' : ''}
+                      </div>
+                      <div class="tree-mini-actions">
+                        <button type="button" class="tbtn" data-act="move-l4" data-dir="-1" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${iIdx}">↑</button>
+                        <button type="button" class="tbtn" data-act="move-l4" data-dir="1" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${iIdx}">↓</button>
+                        <button type="button" class="tbtn add" data-act="add-og" data-path="addon|${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${esc(it.id)}">+ 选项组</button>
+                        <button type="button" class="tbtn" data-act="edit-l4" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${esc(it.id)}">编辑</button>
+                        <button type="button" class="tbtn ${itOff ? 'restore' : 'danger'}" data-act="toggle-l4" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${esc(it.id)}">${itOff ? '重新上架' : '− 下架'}</button>
+                      </div>
+                    </div>
+                    <div class="tree-l4-mg-bar">
+                      ${l4Picker}
+                      <span style="font-size:10.5px;color:var(--text-muted);">同号互斥 · 异号可同选</span>
+                    </div>
+                    ${subOgs}
+                  </div>`;
+              }).join('');
+
+              return `
+                <div class="tree-addon-box ${gOff ? 'is-off' : ''}">
+                  <div class="tree-zone-head">
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      ${gNumBadges}
+                      <span>${esc(grp.title)}</span>
+                      <span class="tree-meta-chip price">${derivedModeLabel}</span>
+                    </div>
+                    <div class="tree-mini-actions">
+                      <button type="button" class="tbtn add" data-act="add-l4" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}">+ 新增配件 (L4)</button>
+                      <button type="button" class="tbtn" data-act="edit-agrp" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}">编辑区</button>
+                      <button type="button" class="tbtn ${gOff ? 'restore' : 'danger'}" data-act="toggle-agrp" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}">${gOff ? '重新上架' : '− 下架区'}</button>
+                    </div>
+                  </div>
+                  ${itemsHtml || '<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:6px;">暂无加配项</div>'}
+                </div>`;
+            }).join('') || '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:8px;">暂无加配分区，可点上方「+ 新增加配区」</div>');
+
+          return `
+            <div class="tree-part-card ${pOff ? 'is-off' : ''}">
+              <div class="tree-part-head">
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                  <span class="tree-lvl-tag l3">L3</span>
+                  <strong style="font-size:14px;color:var(--ocean-navy);">${esc(part.name)}</strong>
+                  ${pOff ? '<span class="num-badge off">已下架</span>' : ''}
+                  <span class="tree-meta-chip">标配：${stdExists ? '存在' : '无'}</span>
+                  <span class="tree-meta-chip">加配：${part.hasAddons === false ? '不存在' : '存在'}</span>
+                </div>
+                <div class="tree-mini-actions">
+                  <button type="button" class="tbtn" data-act="move-l3" data-dir="-1" data-path="${esc(sec.id)}|${pIdx}">↑</button>
+                  <button type="button" class="tbtn" data-act="move-l3" data-dir="1" data-path="${esc(sec.id)}|${pIdx}">↓</button>
+                  <button type="button" class="tbtn add" data-act="add-agrp" data-path="${esc(sec.id)}|${esc(part.id)}">+ 新增加配区</button>
+                  <button type="button" class="tbtn" data-act="edit-l3" data-path="${esc(sec.id)}|${esc(part.id)}">编辑 L3</button>
+                  <button type="button" class="tbtn ${pOff ? 'restore' : 'danger'}" data-act="toggle-l3" data-path="${esc(sec.id)}|${esc(part.id)}">${pOff ? '重新上架' : '− 下架'}</button>
+                </div>
+              </div>
+              <div class="tree-part-grid">
+                <div class="tree-zone">
+                  <div class="tree-zone-head">
+                    <span>第一大类 · 标配区</span>
+                    ${stdExists ? `<div class="tree-mini-actions">
+                      <button type="button" class="tbtn add" data-act="add-og" data-path="std|${esc(sec.id)}|${esc(part.id)}">+ 规格组</button>
+                      <button type="button" class="tbtn" data-act="edit-std" data-path="${esc(sec.id)}|${esc(part.id)}">改标配名</button>
+                    </div>` : '<span class="tree-meta-chip">纯加购无标配</span>'}
+                  </div>
+                  ${stdExists ? `
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <span class="tree-lvl-tag l4">L4 标配</span>
+                      <strong style="font-size:13px;color:var(--ocean-navy);">${esc(stdItem.name)}</strong>
+                      ${stdItem.bomCode ? `<span class="tree-meta-chip">库存:${esc(stdItem.bomCode)}</span>` : ''}
+                    </div>
+                    ${stdGroupsHtml || '<div style="font-size:11.5px;color:var(--text-muted);">固定标配（无下属选项）</div>'}
+                  ` : '<div style="font-size:12px;color:var(--text-muted);padding:6px 0;">按需加购板块，无默认标配</div>'}
+                </div>
+                <div class="tree-zone addon-zone">
+                  <div class="tree-zone-head">
+                    <span>第二大类 · 加配区（由各 L4 自选互斥序号 1~5 驱动）</span>
+                  </div>
+                  ${addonsHtml}
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <section class="tree-sec-card ${sOff ? 'is-off' : ''}">
+            <div class="tree-sec-head">
+              <div class="tree-sec-title">
+                <span class="tree-lvl-tag">L2</span>
+                <span>${esc(sec.title)}</span>
+                <span style="font-size:11.5px;font-weight:600;opacity:0.88;">（悬浮条简称：${esc(sec.shortTitle || sec.navTitle || '')}）</span>
+                ${sOff ? '<span class="num-badge off">已下架</span>' : ''}
+              </div>
+              <div class="tree-mini-actions">
+                <button type="button" class="tbtn on-blue" data-act="move-l2" data-dir="-1" data-path="${sIdx}">↑</button>
+                <button type="button" class="tbtn on-blue" data-act="move-l2" data-dir="1" data-path="${sIdx}">↓</button>
+                <button type="button" class="tbtn on-blue" data-act="add-l3" data-path="${esc(sec.id)}">+ 新增部件 (L3)</button>
+                <button type="button" class="tbtn on-blue" data-act="edit-l2" data-path="${esc(sec.id)}">编辑 L2</button>
+                <button type="button" class="tbtn on-blue" data-act="toggle-l2" data-path="${esc(sec.id)}">${sOff ? '重新上架' : '− 下架'}</button>
+              </div>
+            </div>
+            <div class="tree-parts-wrap">${partsHtml || '<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:12px;">暂无部件</div>'}</div>
+          </section>`;
+      }).join('');
+
+      rootEl.innerHTML = html || '<div class="price-empty-filter">当前筛选条件下暂无目录项</div>';
+    }
+
+    // L2 新增按钮
+    document.getElementById('btn-add-l2').addEventListener('click', () => {
+      const svc = getActiveService();
+      if (!svc) return;
+      openNodeEditor({
+        title: `新增二级大类（L2）· ${svc.name}`,
+        fieldsHtml: `
+          <div><label class="field-label">二级大类标题 *</label><input id="ne-title" class="text-input" placeholder="如：七、定制外观" /></div>
+          <div class="form-row-2">
+            <div><label class="field-label">顶部悬浮条简称 *</label><input id="ne-short" class="text-input" placeholder="2~4字，如：外观" /></div>
+            <div><label class="field-label">预览框短名</label><input id="ne-nav" class="text-input" placeholder="如：定制外观" /></div>
+          </div>
+          <div><label class="field-label">板块副提示</label><input id="ne-hint" class="text-input" placeholder="如：按需选配个性化外观" /></div>
+          <label class="check-row"><input type="checkbox" id="ne-opt-sec" /> 设为纯按需加购板块（未选时状态显示「可选」）</label>`,
+        onSave: () => {
+          const title = document.getElementById('ne-title').value.trim();
+          const shortTitle = document.getElementById('ne-short').value.trim() || title.slice(0, 4);
+          if (!title) { showToast('请输入二级标题', true); return false; }
+          const id = V2.genId('sec');
+          svc.sections.push({
+            id,
+            domId: id,
+            catKey: id,
+            numLabel: '',
+            title,
+            shortTitle,
+            navTitle: document.getElementById('ne-nav').value.trim() || shortTitle,
+            hint: document.getElementById('ne-hint').value.trim(),
+            icon: 'default',
+            optionalSection: document.getElementById('ne-opt-sec').checked,
+            enabled: true,
+            parts: []
+          });
+          persistCatalog(`已新增二级大类「${title}」`);
+          return true;
+        }
+      });
+    });
+
+    // 目录树所有操作事件委托
+    document.getElementById('catalog-tree-root').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const svc = getActiveService();
+      if (!svc) return;
+      const act = btn.getAttribute('data-act');
+      const path = (btn.getAttribute('data-path') || '').split('|');
+      const dir = Number(btn.getAttribute('data-dir')) || 0;
+
+      const findSec = (id) => (svc.sections || []).find((s) => s.id === id);
+      const findPart = (sid, pid) => ((findSec(sid) || {}).parts || []).find((p) => p.id === pid);
+      const findAgrp = (sid, pid, gid) => ((findPart(sid, pid) || {}).addonGroups || []).find((g) => g.id === gid);
+      const findL4 = (sid, pid, gid, iid) => ((findAgrp(sid, pid, gid) || {}).items || []).find((i) => i.id === iid);
+      const resolveOgOwner = (p) => {
+        if (p[0] === 'std') {
+          const part = findPart(p[1], p[2]);
+          return part && part.standard && part.standard.item ? part.standard.item : null;
+        }
+        return findL4(p[1], p[2], p[3], p[4]);
+      };
+
+      if (act === 'move-l2') {
+        if (moveInArray(svc.sections, Number(path[0]), dir)) persistCatalog('已调整二级大类排序');
+        return;
+      }
+      if (act === 'toggle-l2') {
+        const sec = findSec(path[0]);
+        if (!sec) return;
+        const next = sec.enabled === false;
+        if (!next && !confirm(`确定下架「${sec.title}」吗？下架后前台隐藏，后台完整保留价格与图文，随时可一键重新上架。`)) return;
+        sec.enabled = next;
+        persistCatalog(next ? `已重新上架「${sec.title}」` : `已软下架「${sec.title}」`);
+        return;
+      }
+      if (act === 'edit-l2') {
+        const sec = findSec(path[0]);
+        if (!sec) return;
+        openNodeEditor({
+          title: `编辑二级大类（L2）`,
+          fieldsHtml: `
+            <div><label class="field-label">二级标题 *</label><input id="ne-title" class="text-input" value="${esc(sec.title)}" /></div>
+            <div class="form-row-2">
+              <div><label class="field-label">悬浮条简称 *</label><input id="ne-short" class="text-input" value="${esc(sec.shortTitle || '')}" /></div>
+              <div><label class="field-label">预览框名称</label><input id="ne-nav" class="text-input" value="${esc(sec.navTitle || '')}" /></div>
+            </div>
+            <div><label class="field-label">板块提示文案</label><input id="ne-hint" class="text-input" value="${esc(sec.hint || '')}" /></div>`,
+          onSave: () => {
+            const title = document.getElementById('ne-title').value.trim();
+            if (!title) { showToast('标题不能为空', true); return false; }
+            sec.title = title;
+            sec.shortTitle = document.getElementById('ne-short').value.trim() || title.slice(0, 4);
+            sec.navTitle = document.getElementById('ne-nav').value.trim() || sec.shortTitle;
+            sec.hint = document.getElementById('ne-hint').value.trim();
+            persistCatalog(`已更新二级大类「${title}」`);
+            return true;
+          }
+        });
+        return;
+      }
+
+      if (act === 'add-l3') {
+        const sec = findSec(path[0]);
+        if (!sec) return;
+        openNodeEditor({
+          title: `新增三级部件（L3）· ${sec.title}`,
+          fieldsHtml: `
+            <div><label class="field-label">三级部件名称 *</label><input id="ne-name" class="text-input" placeholder="如：灯效 / 握把 / 排线" /></div>
+            <label class="check-row"><input type="checkbox" id="ne-std-exists" checked /> 存在默认标配项</label>
+            <div class="form-row-2">
+              <div><label class="field-label">标配项名称</label><input id="ne-std-name" class="text-input" placeholder="如：原装标配" value="原装标配" /></div>
+              <div><label class="field-label">标配关联库存码</label><select id="ne-std-bom" class="text-input">${invOptionsHtml('')}</select></div>
+            </div>
+            <label class="check-row"><input type="checkbox" id="ne-has-addons" checked /> 存在右侧加配区</label>`,
+          onSave: () => {
+            const name = document.getElementById('ne-name').value.trim();
+            if (!name) { showToast('请输入部件名称', true); return false; }
+            const id = V2.genId('part');
+            const stdExists = document.getElementById('ne-std-exists').checked;
+            const hasAddons = document.getElementById('ne-has-addons').checked;
+            sec.parts.push({
+              id,
+              domId: id,
+              name,
+              enabled: true,
+              standard: stdExists ? {
+                exists: true,
+                item: {
+                  id: V2.genId('std'),
+                  name: document.getElementById('ne-std-name').value.trim() || '原装标配',
+                  mediaKey: `std_${id}`,
+                  bomCode: document.getElementById('ne-std-bom').value,
+                  bomQty: 1,
+                  enabled: true,
+                  optionGroups: []
+                }
+              } : { exists: false, emptyLabel: '按需加购', item: null },
+              hasAddons,
+              addonGroups: hasAddons ? [{
+                id: V2.genId('grp'),
+                title: `${name}加配`,
+                mode: 'single',
+                relation: stdExists ? 'replace' : 'stack',
+                ruleText: '框内单选',
+                enabled: true,
+                items: []
+              }] : []
+            });
+            persistCatalog(`已新增三级部件「${name}」`);
+            return true;
+          }
+        });
+        return;
+      }
+
+      if (act === 'move-l3') {
+        const sec = findSec(path[0]);
+        if (sec && moveInArray(sec.parts, Number(path[1]), dir)) persistCatalog('已调整三级部件排序');
+        return;
+      }
+      if (act === 'toggle-l3') {
+        const part = findPart(path[0], path[1]);
+        if (!part) return;
+        const next = part.enabled === false;
+        if (!next && !confirm(`确定下架三级部件「${part.name}」吗？`)) return;
+        part.enabled = next;
+        persistCatalog(next ? `已重新上架「${part.name}」` : `已软下架「${part.name}」`);
+        return;
+      }
+      if (act === 'edit-l3') {
+        const part = findPart(path[0], path[1]);
+        if (!part) return;
+        openNodeEditor({
+          title: `编辑三级部件（L3）：${part.name}`,
+          fieldsHtml: `
+            <div><label class="field-label">部件名称 *</label><input id="ne-name" class="text-input" value="${esc(part.name)}" /></div>
+            <label class="check-row"><input type="checkbox" id="ne-std-exists" ${part.standard && part.standard.exists ? 'checked' : ''} /> 存在标配区</label>
+            <label class="check-row"><input type="checkbox" id="ne-has-addons" ${part.hasAddons !== false ? 'checked' : ''} /> 存在加配区（关闭则前台不展示加配框）</label>`,
+          onSave: () => {
+            const name = document.getElementById('ne-name').value.trim();
+            if (!name) { showToast('部件名称不能为空', true); return false; }
+            part.name = name;
+            const stdExists = document.getElementById('ne-std-exists').checked;
+            if (!part.standard) part.standard = { exists: false, item: null };
+            part.standard.exists = stdExists;
+            if (stdExists && !part.standard.item) {
+              part.standard.item = { id: V2.genId('std'), name: `${name}标配`, mediaKey: `std_${part.id}`, bomCode: '', bomQty: 1, enabled: true, optionGroups: [] };
+            }
+            part.hasAddons = document.getElementById('ne-has-addons').checked;
+            persistCatalog(`已更新部件「${name}」`);
+            return true;
+          }
+        });
+        return;
+      }
+
+      if (act === 'edit-std') {
+        const part = findPart(path[0], path[1]);
+        if (!part || !part.standard || !part.standard.item) return;
+        const std = part.standard.item;
+        openNodeEditor({
+          title: `编辑标配项：${part.name}`,
+          fieldsHtml: `
+            <div><label class="field-label">标配名称 *</label><input id="ne-name" class="text-input" value="${esc(std.name)}" /></div>
+            <div><label class="field-label">关联库存编码</label><select id="ne-bom" class="text-input">${invOptionsHtml(std.bomCode || '')}</select></div>`,
+          onSave: () => {
+            const name = document.getElementById('ne-name').value.trim();
+            if (!name) { showToast('标配名称不能为空', true); return false; }
+            std.name = name;
+            std.bomCode = document.getElementById('ne-bom').value;
+            persistCatalog(`已更新标配项「${name}」`);
+            return true;
+          }
+        });
+        return;
+      }
+
+      // 行内快捷切换 L4 配件互斥序号（1~5 及 + 扩展 6、7…）
+      if (act === 'set-l4-mg' || act === 'ext-l4-mg') {
+        const it = findL4(path[0], path[1], path[2], path[3]);
+        if (!it) return;
+        const targetMg = act === 'ext-l4-mg'
+          ? V2.normalizeMutexGroup(btn.getAttribute('data-next-mg'), 6)
+          : V2.normalizeMutexGroup(btn.getAttribute('data-mg'), 1);
+        it.mutexGroup = targetMg;
+        persistCatalog(`已将「${it.name}」互斥序号设为 ${targetMg}（同号互斥 · 异号可同选）`);
+        return;
+      }
+
+      // 行内快捷切换 L4 下属选项组互斥序号（同步更新组内所有选项为该序号）
+      if (act === 'set-og-mg' || act === 'ext-og-mg') {
+        const isStd = path[0] === 'std';
+        const owner = resolveOgOwner(path);
+        const ogId = isStd ? path[3] : path[5];
+        const og = owner && (owner.optionGroups || []).find((g) => g.id === ogId);
+        if (!og) return;
+        const targetMg = act === 'ext-og-mg'
+          ? V2.normalizeMutexGroup(btn.getAttribute('data-next-mg'), 6)
+          : V2.normalizeMutexGroup(btn.getAttribute('data-mg'), 1);
+        og.mutexGroup = targetMg;
+        (og.options || []).forEach((o) => { o.mutexGroup = targetMg; });
+        persistCatalog(`已将选项组「${og.name}」互斥序号设为 ${targetMg}`);
+        return;
+      }
+
+      if (act === 'add-agrp') {
+        const part = findPart(path[0], path[1]);
+        if (!part) return;
+        openNodeEditor({
+          title: `新增加配区 · ${part.name}`,
+          fieldsHtml: `
+            <div><label class="field-label">加配区标题 *</label><input id="ne-title" class="text-input" placeholder="如：外观增配 / 换装方案" /></div>
+            <div><label class="field-label">默认与标配关系</label>
+              <select id="ne-rel" class="text-input">
+                <option value="replace">替换标配（选中后免除左侧标配必选）</option>
+                <option value="stack">叠加在标配上（左侧标配继续生效）</option>
+              </select>
+            </div>
+            <div class="order-notice info">提示：前台单选 / 多选不再由加配区写死，而由区内各 L4 配件自选的「互斥序号（1~5，可扩）」自动控制：同号互斥、异号可同时叠加。</div>`,
+          onSave: () => {
+            const title = document.getElementById('ne-title').value.trim();
+            if (!title) { showToast('请输入加配区标题', true); return false; }
+            part.hasAddons = true;
+            if (!Array.isArray(part.addonGroups)) part.addonGroups = [];
+            part.addonGroups.push({
+              id: V2.genId('grp'),
+              title,
+              mode: 'single',
+              relation: document.getElementById('ne-rel').value,
+              ruleText: '按组单选',
+              enabled: true,
+              items: []
+            });
+            persistCatalog(`已新增加配区「${title}」`);
+            return true;
+          }
+        });
+        return;
+      }
+
+      if (act === 'edit-agrp') {
+        const grp = findAgrp(path[0], path[1], path[2]);
+        if (!grp) return;
+        openNodeEditor({
+          title: `编辑加配区：${grp.title}`,
+          fieldsHtml: `
+            <div><label class="field-label">加配区标题 *</label><input id="ne-title" class="text-input" value="${esc(grp.title)}" /></div>
+            <div><label class="field-label">默认与标配关系</label>
+              <select id="ne-rel" class="text-input">
+                <option value="replace" ${!V2.isAppendRelation(grp.relation) ? 'selected' : ''}>替换标配</option>
+                <option value="stack" ${V2.isAppendRelation(grp.relation) ? 'selected' : ''}>叠加在标配上</option>
+              </select>
+            </div>
+            <div class="order-notice info">单选 / 多选由下方各个 L4 配件的「互斥序号（1~5）」动态决定：同号互斥单选、异号可同时叠加。</div>`,
+          onSave: () => {
+            const title = document.getElementById('ne-title').value.trim();
+            if (!title) { showToast('标题不能为空', true); return false; }
+            grp.title = title;
+            grp.relation = document.getElementById('ne-rel').value;
+            persistCatalog(`已更新加配区「${title}」`);
+            return true;
+          }
+        });
+        return;
+      }
+
+      if (act === 'toggle-agrp') {
+        const grp = findAgrp(path[0], path[1], path[2]);
+        if (!grp) return;
+        grp.enabled = grp.enabled === false;
+        persistCatalog(grp.enabled ? `已重新上架「${grp.title}」` : `已软下架「${grp.title}」`);
+        return;
+      }
+
+      if (act === 'add-l4') {
+        const part = findPart(path[0], path[1]);
+        const grp = findAgrp(path[0], path[1], path[2]);
+        if (!part || !grp) return;
+        const partMax = maxMgInPart(part);
+        // 推断合理的默认互斥序号：若当前框内所有项同号则返回该号，若为异号多选则推荐下一个序号
+        const existingMgs = (grp.items || []).map((x) => V2.normalizeMutexGroup(x.mutexGroup, 1));
+        const uniqMgs = [...new Set(existingMgs)];
+        const defaultMg = uniqMgs.length > 1
+          ? Math.min(V2.MAX_MUTEX_GROUP, Math.max(...uniqMgs) + 1)
+          : (uniqMgs[0] || 1);
+        openNodeEditor({
+          title: `新增配件 / 方案（L4）· ${grp.title}`,
+          fieldsHtml: `
+            <div class="form-row-2">
+              <div><label class="field-label">配件名称 *</label><input id="ne-name" class="text-input" placeholder="如：金属磨砂壳 / 定制线" /></div>
+              <div><label class="field-label">副提示文案</label><input id="ne-hint" class="text-input" placeholder="选填，如：自备拨片" /></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="field-label">互斥序号（预设 1~5，可扩）</label>${renderModalMutexSelectHtml('ne-mg', defaultMg, { maxInScope: Math.max(partMax, defaultMg) })}</div>
+              <div><label class="field-label">与左侧标配关系</label>
+                <select id="ne-rel" class="text-input">
+                  <option value="replace" ${!V2.isAppendRelation(grp.relation) ? 'selected' : ''}>替换标配（覆盖左侧）</option>
+                  <option value="stack" ${V2.isAppendRelation(grp.relation) ? 'selected' : ''}>叠加在标配上（左侧继续生效）</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="field-label">加配差价 (元，0=限时免费)</label><input id="ne-price" type="number" min="0" max="9999" class="text-input" value="30" /></div>
+              <div><label class="field-label">计价单位</label>
+                <select id="ne-unit" class="text-input">
+                  <option value="套">套</option><option value="/只">/只</option><option value="/对">/对</option><option value="个">个</option><option value="条">条</option>
+                </select>
+              </div>
+            </div>
+            <div><label class="field-label">关联库存物料编码</label><select id="ne-bom" class="text-input">${invOptionsHtml('')}</select></div>
+            <div style="display:flex;gap:18px;flex-wrap:wrap;">
+              <label class="check-row"><input type="checkbox" id="ne-self" /> 设为「自购」（免收差价）</label>
+              <label class="check-row"><input type="checkbox" id="ne-note" /> 带颜色/定制备注输入框</label>
+            </div>`,
+          onSave: () => {
+            const name = document.getElementById('ne-name').value.trim();
+            if (!name) { showToast('请输入配件名称', true); return false; }
+            const id = V2.genId('item');
+            const isSelf = document.getElementById('ne-self').checked;
+            const price = Math.max(0, Math.round(Number(document.getElementById('ne-price').value) || 0));
+            const priceKey = isSelf ? '' : `p_${id}`;
+            const mediaKey = `m_${id}`;
+            const mg = V2.normalizeMutexGroup(document.getElementById('ne-mg').value, 1);
+            grp.items.push({
+              id,
+              name,
+              mutexGroup: mg,
+              relation: document.getElementById('ne-rel').value,
+              subHint: document.getElementById('ne-hint').value.trim(),
+              tag: '',
+              tagStyle: '',
+              priceKey,
+              defaultPrice: isSelf ? 0 : price,
+              unit: document.getElementById('ne-unit').value,
+              desc: `${grp.title}新增方案`,
+              isSelf,
+              hasNote: document.getElementById('ne-note').checked,
+              mediaKey,
+              bomCode: document.getElementById('ne-bom').value,
+              bomQty: 1,
+              enabled: true,
+              optionGroups: []
+            });
+            if (priceKey) { livePrices[priceKey] = price; draftPrices[priceKey] = price; }
+            persistCatalog(`已上架新配件「${name}」（序号 ${mg}），已同步至前台、价格管理与图片库`);
+            return true;
+          }
+        });
+        return;
+      }
+
+      if (act === 'move-l4') {
+        const grp = findAgrp(path[0], path[1], path[2]);
+        if (grp && moveInArray(grp.items, Number(path[3]), dir)) persistCatalog('已调整配件排序');
+        return;
+      }
+
+      if (act === 'toggle-l4') {
+        const it = findL4(path[0], path[1], path[2], path[3]);
+        if (!it) return;
+        const next = it.enabled === false;
+        if (!next && !confirm(`确定软下架配件「${it.name}」吗？\n前台将立即隐藏且不参与互斥，后台完整保留其价格、实拍图文与原互斥序号（${it.mutexGroup || 1}），补货时点「重新上架」即可原位恢复。`)) return;
+        it.enabled = next;
+        persistCatalog(next ? `配件「${it.name}」已重新上架（恢复序号 ${it.mutexGroup || 1}）` : `配件「${it.name}」已软下架（保留原序号 ${it.mutexGroup || 1}）`);
+        return;
+      }
+
+      if (act === 'edit-l4') {
+        const part = findPart(path[0], path[1]);
+        const grp = findAgrp(path[0], path[1], path[2]);
+        const it = findL4(path[0], path[1], path[2], path[3]);
+        if (!it || !grp) return;
+        const curPrice = V2.resolveNodePrice(it, livePrices);
+        const curMg = V2.normalizeMutexGroup(it.mutexGroup, 1);
+        const curRel = it.relation || grp.relation || 'replace';
+        openNodeEditor({
+          title: `编辑配件（L4）：${it.name}`,
+          fieldsHtml: `
+            <div class="form-row-2">
+              <div><label class="field-label">配件名称 *</label><input id="ne-name" class="text-input" value="${esc(it.name)}" /></div>
+              <div><label class="field-label">副提示文案</label><input id="ne-hint" class="text-input" value="${esc(it.subHint || '')}" /></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="field-label">互斥序号（预设 1~5，可扩）</label>${renderModalMutexSelectHtml('ne-mg', curMg, { maxInScope: maxMgInPart(part) })}</div>
+              <div><label class="field-label">与左侧标配关系</label>
+                <select id="ne-rel" class="text-input">
+                  <option value="replace" ${!V2.isAppendRelation(curRel) ? 'selected' : ''}>替换标配（覆盖左侧）</option>
+                  <option value="stack" ${V2.isAppendRelation(curRel) ? 'selected' : ''}>叠加在标配上（左侧继续生效）</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="field-label">默认差价 (元)</label><input id="ne-price" type="number" min="0" max="9999" class="text-input" value="${curPrice}" ${it.pricingMode === 'by_option_tier' ? 'disabled' : ''} /></div>
+              <div><label class="field-label">单位</label><input id="ne-unit" class="text-input" value="${esc(it.unit || '套')}" /></div>
+            </div>
+            <div><label class="field-label">关联库存编码</label><select id="ne-bom" class="text-input">${invOptionsHtml(it.bomCode || '')}</select></div>
+            <div style="display:flex;gap:18px;flex-wrap:wrap;">
+              <label class="check-row"><input type="checkbox" id="ne-self" ${it.isSelf ? 'checked' : ''} /> 自购（免收差价）</label>
+              <label class="check-row"><input type="checkbox" id="ne-note" ${it.hasNote ? 'checked' : ''} /> 显示备注输入框</label>
+            </div>`,
+          onSave: () => {
+            const name = document.getElementById('ne-name').value.trim();
+            if (!name) { showToast('配件名称不能为空', true); return false; }
+            it.name = name;
+            it.mutexGroup = V2.normalizeMutexGroup(document.getElementById('ne-mg').value, curMg);
+            it.relation = document.getElementById('ne-rel').value;
+            it.subHint = document.getElementById('ne-hint').value.trim();
+            it.unit = document.getElementById('ne-unit').value.trim() || '套';
+            it.bomCode = document.getElementById('ne-bom').value;
+            it.isSelf = document.getElementById('ne-self').checked;
+            it.hasNote = document.getElementById('ne-note').checked;
+            if (!it.isSelf && !it.priceKey && it.pricingMode !== 'by_option_tier') {
+              it.priceKey = `p_${it.id}`;
+            }
+            if (it.pricingMode !== 'by_option_tier') {
+              const np = it.isSelf ? 0 : Math.max(0, Math.round(Number(document.getElementById('ne-price').value) || 0));
+              it.defaultPrice = np;
+              if (it.priceKey) { livePrices[it.priceKey] = np; draftPrices[it.priceKey] = np; }
+            }
+            persistCatalog(`已更新配件「${name}」（互斥序号 ${it.mutexGroup}，前台/价格/图库已同步）`);
+            return true;
+          }
+        });
+        return;
+      }
+
+      if (act === 'add-og') {
+        const owner = resolveOgOwner(path);
+        if (!owner) return;
+        const ownerMax = maxMgInOwner(owner);
+        const existingOgs = owner.optionGroups || [];
+        const suggestedMg = existingOgs.length
+          ? Math.min(V2.MAX_MUTEX_GROUP, Math.max(...existingOgs.map((g) => V2.normalizeMutexGroup(g.mutexGroup, 1))) + 1)
+          : 1;
+        openNodeEditor({
+          title: `新增下属选项组 · ${owner.name}`,
+          fieldsHtml: `
+            <div><label class="field-label">选项组名称 *</label><input id="ne-name" class="text-input" placeholder="如：选择颜色 / 选择形状 / 选择手感" /></div>
+            <div class="form-row-2">
+              <div><label class="field-label">互斥序号（1~5，可扩）</label>${renderModalMutexSelectHtml('ne-mg', suggestedMg, { maxInScope: Math.max(ownerMax, suggestedMg), allowAutoSeq: true })}</div>
+              <div><label class="field-label">初始选项（逗号分隔）</label><input id="ne-opts" class="text-input" placeholder="如：黑,白,蓝" value="黑,白" /></div>
+            </div>
+            <label class="check-row"><input type="checkbox" id="ne-req" checked /> 必选</label>`,
+          onSave: () => {
+            const name = document.getElementById('ne-name').value.trim();
+            if (!name) { showToast('请输入选项组名称', true); return false; }
+            const labels = document.getElementById('ne-opts').value.split(/[,，/\s]+/).map((x) => x.trim()).filter(Boolean);
+            const rawMg = document.getElementById('ne-mg').value;
+            const autoSeq = rawMg === 'auto_seq';
+            const baseMg = autoSeq ? 1 : V2.normalizeMutexGroup(rawMg, 1);
+            if (!Array.isArray(owner.optionGroups)) owner.optionGroups = [];
+            owner.optionGroups.push({
+              id: V2.genId('og'),
+              name,
+              mutexGroup: baseMg,
+              mode: autoSeq && labels.length > 1 ? 'multi' : 'single',
+              required: document.getElementById('ne-req').checked,
+              enabled: true,
+              options: labels.map((lbl, idx) => ({
+                id: V2.genId('opt'),
+                label: lbl,
+                mutexGroup: autoSeq ? Math.min(V2.MAX_MUTEX_GROUP, idx + 1) : baseMg,
+                enabled: true
+              }))
+            });
+            persistCatalog(`已新增选项组「${name}」`);
+            return true;
+          }
+        });
+        return;
+      }
+
+      if (act === 'add-opt' || act === 'edit-og' || act === 'toggle-og' || act === 'edit-opt' || act === 'toggle-opt') {
+        const isStd = path[0] === 'std';
+        const owner = resolveOgOwner(path);
+        const ogId = isStd ? path[3] : path[5];
+        const optId = isStd ? path[4] : path[6];
+        const og = owner && (owner.optionGroups || []).find((g) => g.id === ogId);
+        if (!og) return;
+
+        if (act === 'toggle-og') {
+          og.enabled = og.enabled === false;
+          persistCatalog(og.enabled ? `已重新上架选项组「${og.name}」` : `已软下架选项组「${og.name}」`);
+          return;
+        }
+        if (act === 'edit-og') {
+          const curOgMg = V2.normalizeMutexGroup(og.mutexGroup, 1);
+          openNodeEditor({
+            title: `编辑选项组：${og.name}`,
+            fieldsHtml: `
+              <div><label class="field-label">选项组名称 *</label><input id="ne-name" class="text-input" value="${esc(og.name)}" /></div>
+              <div class="form-row-2">
+                <div><label class="field-label">组互斥序号（同步应用至组内选项）</label>${renderModalMutexSelectHtml('ne-mg', curOgMg, { maxInScope: maxMgInOwner(owner), allowAutoSeq: true })}</div>
+                <div><label class="field-label">是否必选</label>
+                  <select id="ne-req" class="text-input">
+                    <option value="1" ${og.required ? 'selected' : ''}>必选</option>
+                    <option value="0" ${!og.required ? 'selected' : ''}>选填</option>
+                  </select>
+                </div>
+              </div>`,
+            onSave: () => {
+              const name = document.getElementById('ne-name').value.trim();
+              if (!name) { showToast('名称不能为空', true); return false; }
+              og.name = name;
+              const rawMg = document.getElementById('ne-mg').value;
+              if (rawMg === 'auto_seq') {
+                og.mutexGroup = 1;
+                (og.options || []).forEach((o, idx) => { o.mutexGroup = Math.min(V2.MAX_MUTEX_GROUP, idx + 1); });
+              } else {
+                const nextMg = V2.normalizeMutexGroup(rawMg, curOgMg);
+                og.mutexGroup = nextMg;
+                (og.options || []).forEach((o) => { o.mutexGroup = nextMg; });
+              }
+              og.required = document.getElementById('ne-req').value === '1';
+              persistCatalog(`已更新选项组「${name}」`);
+              return true;
+            }
+          });
+          return;
+        }
+        if (act === 'add-opt') {
+          const hasColors = (og.options || []).some((o) => Boolean(o.color));
+          const defOptMg = V2.normalizeMutexGroup(og.mutexGroup, 1);
+          openNodeEditor({
+            title: `新增颜色 / 规格 · ${og.name}`,
+            fieldsHtml: `
+              <div class="form-row-2">
+                <div><label class="field-label">规格 / 颜色名称 *</label><input id="ne-lbl" class="text-input" placeholder="如：蓝 / 透明粉 / 极光紫" /></div>
+                <div><label class="field-label">互斥序号（1~5，可扩）</label>${renderModalMutexSelectHtml('ne-mg', defOptMg, { maxInScope: maxMgInOwner(owner) })}</div>
+              </div>
+              <div class="form-row-2">
+                <div><label class="field-label">色点颜色（可选）</label>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="checkbox" id="ne-use-color" ${hasColors ? 'checked' : ''} />
+                    <input type="color" id="ne-color" value="#007aff" style="width:46px;height:34px;border:1px solid var(--line-border);border-radius:8px;cursor:pointer;" />
+                  </div>
+                </div>
+                <div><label class="field-label">价格倍率（默认 1，双边填 2）</label><input id="ne-mult" type="number" min="1" max="4" class="text-input" value="1" /></div>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-sec);">提示：新增颜色自动共用父级大类物料编码（如 <code>KEY_SIL</code> / <code>CASE_SKIN</code>），BOM 备注自动标明新颜色名。</div>`,
+            onSave: () => {
+              const label = document.getElementById('ne-lbl').value.trim();
+              if (!label) { showToast('请输入颜色或规格名称', true); return false; }
+              if ((og.options || []).some((o) => o.label === label)) { showToast('该组内已存在同名选项', true); return false; }
+              const mult = Math.max(1, Math.round(Number(document.getElementById('ne-mult').value) || 1));
+              const useColor = document.getElementById('ne-use-color').checked;
+              const optMg = V2.normalizeMutexGroup(document.getElementById('ne-mg').value, defOptMg);
+              og.options.push({
+                id: V2.genId('opt'),
+                label,
+                mutexGroup: optMg,
+                ...(useColor ? { color: document.getElementById('ne-color').value } : {}),
+                ...(mult > 1 ? { priceMult: mult } : {}),
+                enabled: true
+              });
+              persistCatalog(`已为「${og.name}」新增「${label}」（序号 ${optMg}，前台已实时同步）`);
+              return true;
+            }
+          });
+          return;
+        }
+        const opt = (og.options || []).find((o) => o.id === optId);
+        if (!opt) return;
+        if (act === 'toggle-opt') {
+          opt.enabled = opt.enabled === false;
+          persistCatalog(opt.enabled ? `已重新上架「${opt.label}」` : `已软下架「${opt.label}」`);
+          return;
+        }
+        if (act === 'edit-opt') {
+          const curOptMg = V2.normalizeMutexGroup(opt.mutexGroup !== undefined ? opt.mutexGroup : og.mutexGroup, 1);
+          openNodeEditor({
+            title: `编辑选项：${opt.label}`,
+            fieldsHtml: `
+              <div class="form-row-2">
+                <div><label class="field-label">选项名称 *</label><input id="ne-lbl" class="text-input" value="${esc(opt.label)}" /></div>
+                <div><label class="field-label">互斥序号（1~5，可扩）</label>${renderModalMutexSelectHtml('ne-mg', curOptMg, { maxInScope: maxMgInOwner(owner) })}</div>
+              </div>
+              <div class="form-row-2">
+                <div><label class="field-label">色点颜色</label>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="checkbox" id="ne-use-color" ${opt.color ? 'checked' : ''} />
+                    <input type="color" id="ne-color" value="${esc(opt.color || '#007aff')}" style="width:46px;height:34px;border:1px solid var(--line-border);border-radius:8px;cursor:pointer;" />
+                  </div>
+                </div>
+                <div><label class="field-label">价格倍率</label><input id="ne-mult" type="number" min="1" max="4" class="text-input" value="${Number(opt.priceMult) || 1}" /></div>
+              </div>`,
+            onSave: () => {
+              const label = document.getElementById('ne-lbl').value.trim();
+              if (!label) { showToast('名称不能为空', true); return false; }
+              opt.label = label;
+              opt.mutexGroup = V2.normalizeMutexGroup(document.getElementById('ne-mg').value, curOptMg);
+              if (document.getElementById('ne-use-color').checked) opt.color = document.getElementById('ne-color').value;
+              else delete opt.color;
+              const mult = Math.max(1, Math.round(Number(document.getElementById('ne-mult').value) || 1));
+              if (mult > 1) opt.priceMult = mult;
+              else delete opt.priceMult;
+              persistCatalog(`已修改选项为「${label}」（序号 ${opt.mutexGroup}）`);
+              return true;
+            }
+          });
+        }
+      }
+    });
+
+    // ==================== Tab 3: 图片与视频库（分级树 + 精简文案 + 统一上传图片 + 下方上传视频链接） ====================
+    async function loadMedia() {
+      if (!authed) return;
+      localVideoMap = V2.loadLocalVideos();
+      try {
+        const data = await API.listMedia();
+        mediaCache = Array.isArray(data.media) ? data.media : [];
+      } catch (err) {
+        if (err.status !== 404) handleApiError(err, '图片库加载失败');
+      }
+      renderMedia();
+    }
+
+    function getMediaEntry(key) {
+      const serverRow = mediaCache.find((m) => m.key === key);
+      const hasImage = Boolean(serverRow && (serverRow.hasImage !== undefined ? serverRow.hasImage : Boolean(serverRow.url)));
+      const imageUrl = hasImage ? (serverRow.imageUrl || serverRow.url) : '';
+      const serverVid = serverRow && V2.isValidHttpUrl(serverRow.videoUrl) ? serverRow.videoUrl : '';
+      const localVid = v2BackendPreviewMode && localVideoMap[key] && V2.isValidHttpUrl(localVideoMap[key].videoUrl)
+        ? localVideoMap[key].videoUrl
+        : '';
+      const videoUrl = serverVid || localVid || '';
+      return { hasImage, imageUrl, hasVideo: Boolean(videoUrl), videoUrl };
+    }
+
+    function renderMedia() {
+      const svc = getActiveService();
+      const wrap = document.getElementById('media-groups-wrap');
+      const filterBar = document.getElementById('media-filter-bar');
+      if (!svc || !wrap || !filterBar) return;
+
+      const tree = V2.collectMediaTree(svc);
+      const flatSlots = tree.flatMap((s) => s.parts.flatMap((p) => [...p.stdSlots, ...p.addonSlots]));
+      const imgCount = flatSlots.filter((s) => getMediaEntry(s.key).hasImage).length;
+      const vidCount = flatSlots.filter((s) => getMediaEntry(s.key).hasVideo).length;
+      const emptyCount = flatSlots.filter((s) => {
+        const e = getMediaEntry(s.key);
+        return !e.hasImage && !e.hasVideo;
+      }).length;
+
+      document.getElementById('media-stats-pill').textContent = `实拍图 ${imgCount} / ${flatSlots.length} · 视频 ${vidCount}`;
+
+      // 动态构建筛选栏（跟随时下 L2 目录）
+      const filterBtns = [
+        { id: 'all', label: `全部槽位 (${flatSlots.length})` },
+        ...tree.map((s) => ({ id: s.secId, label: s.secShort })),
+        { id: 'has_img', label: `已传图 (${imgCount})`, cls: 'free-filter' },
+        { id: 'has_vid', label: `已配视频 (${vidCount})` },
+        { id: 'empty', label: `待完善 (${emptyCount})` }
+      ];
+      filterBar.innerHTML = filterBtns.map((b) =>
+        `<button type="button" class="price-filter-pill ${b.cls || ''} ${mediaFilter === b.id ? 'active' : ''}" data-mfilter="${esc(b.id)}">${esc(b.label)}</button>`
+      ).join('');
+
+      const passSlotFilter = (slot) => {
+        const e = getMediaEntry(slot.key);
+        if (mediaFilter === 'has_img') return e.hasImage;
+        if (mediaFilter === 'has_vid') return e.hasVideo;
+        if (mediaFilter === 'empty') return !e.hasImage && !e.hasVideo;
+        return true;
+      };
+
+      const renderCard = (slot) => {
+        const m = getMediaEntry(slot.key);
+        const numHtml = slot.enabled === false
+          ? mutexBadgeHtml(null, { off: true, savedNum: slot.savedNum })
+          : mutexBadgeHtml(slot.num);
+
+        // 严格遵守需求 5：删除多余描述与 KB 体积，仅保留清爽层级标题 + 状态标签 + 两行操作按钮
+        return `
+          <div class="media-card ${(m.hasImage || m.hasVideo) ? 'has-media' : ''} ${slot.enabled === false ? 'is-off' : ''}">
+            <div class="media-thumb ${m.hasImage ? 'clickable' : ''}" data-mpreview="${m.hasImage ? esc(slot.key) : ''}" data-mtitle="${esc(slot.title)}" title="${m.hasImage ? '点击查看大图' : '请点击下方「上传图片」按钮'}">
+              <div class="media-status-badges">
+                ${m.hasImage ? '<span class="m-stat-pill img">已有实拍图</span>' : ''}
+                ${m.hasVideo ? '<span class="m-stat-pill vid">已有视频</span>' : ''}
+                ${slot.enabled === false ? '<span class="m-stat-pill off">已下架</span>' : ''}
+              </div>
+              ${m.hasImage
+                ? `<img src="${esc(m.imageUrl)}" alt="${esc(slot.title)}" loading="lazy" />`
+                : '<div class="media-empty"><span>暂无实拍图</span></div>'}
+            </div>
+            <div class="media-info">
+              <div class="media-card-title-row">
+                ${numHtml}
+                <div class="media-card-title">${esc(slot.title)}</div>
+              </div>
+              <div class="media-action-stack">
+                <div class="media-action-row">
+                  <button type="button" class="btn-secondary media-up-btn" data-mkey="${esc(slot.key)}" data-mtitle="${esc(slot.title)}" style="flex:1;">${m.hasImage ? '替换图片' : '上传图片'}</button>
+                  ${m.hasImage ? `<button type="button" class="btn-ghost media-del-btn" data-mkey="${esc(slot.key)}" data-mtitle="${esc(slot.title)}" style="color:var(--danger);">删除</button>` : ''}
+                </div>
+                <div class="media-action-row">
+                  <button type="button" class="btn-ghost btn-vid-action media-vid-btn" data-mkey="${esc(slot.key)}" data-mtitle="${esc(slot.title)}" style="flex:1;">${m.hasVideo ? '修改视频链接' : '上传视频链接'}</button>
+                  ${m.hasVideo ? `<a class="btn-ghost" href="${esc(m.videoUrl)}" target="_blank" rel="noopener noreferrer">预览</a><button type="button" class="btn-ghost media-vid-clear" data-mkey="${esc(slot.key)}" style="color:var(--danger);">清除</button>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      };
+
+      let countSections = 0;
+      const html = tree.map((sec) => {
+        if (mediaFilter !== 'all' && mediaFilter !== 'has_img' && mediaFilter !== 'has_vid' && mediaFilter !== 'empty' && mediaFilter !== sec.secId) {
+          return '';
+        }
+        const partsHtml = sec.parts.map((part) => {
+          const stdList = part.stdSlots.filter(passSlotFilter);
+          const addonList = part.addonSlots.filter(passSlotFilter);
+          if (!stdList.length && !addonList.length) return '';
+          return `
+            <div class="media-l3-block">
+              <div class="media-l3-head">
+                <span class="tree-lvl-tag l3">L3</span>
+                <span>${esc(part.partName)}</span>
+                ${part.enabled === false ? '<span class="num-badge off">已下架</span>' : ''}
+              </div>
+              ${stdList.length ? `<div class="media-zone-sub">标配区</div><div class="media-grid">${stdList.map(renderCard).join('')}</div>` : ''}
+              ${addonList.length ? `<div class="media-zone-sub">加配区（含后台标号）</div><div class="media-grid">${addonList.map(renderCard).join('')}</div>` : ''}
+            </div>`;
+        }).filter(Boolean).join('');
+
+        if (!partsHtml) return '';
+        countSections += 1;
+        return `
+          <section class="media-group-card">
+            <div class="price-group-head">
+              <div class="price-group-title"><span class="price-group-bar"></span>${esc(sec.secTitle)}</div>
+              <span class="price-group-count">${sec.parts.length} 个部件</span>
+            </div>
+            ${partsHtml}
+          </section>`;
+      }).join('');
+
+      wrap.innerHTML = countSections > 0
+        ? html
+        : '<div class="price-empty-filter">当前筛选条件下暂无媒体槽位</div>';
+    }
+
+    document.getElementById('media-filter-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mfilter]');
+      if (!btn) return;
+      mediaFilter = btn.getAttribute('data-mfilter');
+      renderMedia();
+    });
+
+    function triggerMediaUpload(key) {
+      pendingUploadKey = key;
+      const fi = document.getElementById('media-file-input');
+      fi.value = '';
+      fi.click();
+    }
+
+    function openVideoModal(key, title) {
+      editingVideoKey = key;
+      const cur = getMediaEntry(key);
+      document.getElementById('video-modal-title').textContent = `视频链接 · ${title}`;
+      const ta = document.getElementById('inp-video-raw');
+      ta.value = cur.videoUrl || '';
+      updateVideoParsedHint();
+      document.getElementById('video-link-modal').classList.add('open');
+      setTimeout(() => ta.focus(), 80);
+    }
+
+    function updateVideoParsedHint() {
+      const raw = document.getElementById('inp-video-raw').value.trim();
+      const preview = document.getElementById('video-parsed-preview');
+      if (!raw) { preview.hidden = true; return; }
+      const extracted = V2.extractVideoUrl(raw);
+      preview.hidden = false;
+      if (extracted) {
+        preview.className = 'order-notice info';
+        preview.innerHTML = `已自动识别有效链接：<b>${esc(extracted)}</b>`;
+      } else {
+        preview.className = 'order-notice warn';
+        preview.textContent = '未检测到合法的 http:// 或 https:// 链接，请粘贴 B 站视频地址或完整分享文案';
+      }
+    }
+
+    document.getElementById('inp-video-raw').addEventListener('input', updateVideoParsedHint);
+    ['btn-close-video-modal', 'btn-video-cancel'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        document.getElementById('video-link-modal').classList.remove('open');
+      });
+    });
+    document.getElementById('video-link-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'video-link-modal') e.target.classList.remove('open');
+    });
+
+    async function persistVideoUrl(key, rawUrl) {
+      const clean = rawUrl ? V2.extractVideoUrl(rawUrl) : '';
+      if (rawUrl && !clean) {
+        showToast('请输入合法的 http(s):// B 站视频链接', true);
+        return false;
+      }
+      localVideoMap = V2.saveLocalVideo(key, clean);
+      try {
+        const data = await API.saveMediaVideo(key, { videoUrl: clean, serviceType: activeServiceId });
+        if (data && Array.isArray(data.media)) mediaCache = data.media;
+        markPreviewMode(false);
+      } catch (err) {
+        if (err && (err.status === 404 || err.status === 0)) markPreviewMode(true);
+        else { handleApiError(err, '视频链接保存失败'); return false; }
+      }
+      renderMedia();
+      showToast(clean ? 'B 站视频链接已保存，前台「实拍视频」按钮已亮起！' : '已清除视频链接，前台已隐藏');
+      return true;
+    }
+
+    document.getElementById('btn-video-save').addEventListener('click', async () => {
+      if (!editingVideoKey) return;
+      const ok = await persistVideoUrl(editingVideoKey, document.getElementById('inp-video-raw').value.trim());
+      if (ok) document.getElementById('video-link-modal').classList.remove('open');
+    });
+
+    document.getElementById('btn-video-clear').addEventListener('click', async () => {
+      if (!editingVideoKey) return;
+      const ok = await persistVideoUrl(editingVideoKey, '');
+      if (ok) document.getElementById('video-link-modal').classList.remove('open');
+    });
+
+    document.getElementById('media-groups-wrap').addEventListener('click', (e) => {
+      const thumb = e.target.closest('[data-mpreview]');
+      if (thumb && thumb.getAttribute('data-mpreview')) {
+        const key = thumb.getAttribute('data-mpreview');
+        const entry = getMediaEntry(key);
+        if (entry.hasImage) {
+          previewMediaKey = key;
+          document.getElementById('admin-media-modal-title').textContent = thumb.getAttribute('data-mtitle') || key;
+          document.getElementById('admin-media-modal-img').src = entry.imageUrl;
+          document.getElementById('admin-media-modal').classList.add('open');
+        }
+        return;
+      }
+      const upBtn = e.target.closest('.media-up-btn');
+      if (upBtn) {
+        triggerMediaUpload(upBtn.getAttribute('data-mkey'));
+        return;
+      }
+      const delBtn = e.target.closest('.media-del-btn');
+      if (delBtn) {
+        const key = delBtn.getAttribute('data-mkey');
+        const title = delBtn.getAttribute('data-mtitle') || key;
+        if (!confirm(`确定删除「${title}」的实拍图吗？（若已配视频链接，视频链接将保留不受影响）`)) return;
+        withBusy(delBtn, async () => {
+          try {
+            const data = await API.deleteMedia(key);
+            mediaCache = Array.isArray(data.media) ? data.media : [];
+            renderMedia();
+            showToast('实拍图已删除');
+          } catch (err) { handleApiError(err, '删除失败'); }
+        });
+        return;
+      }
+      const vidBtn = e.target.closest('.media-vid-btn');
+      if (vidBtn) {
+        openVideoModal(vidBtn.getAttribute('data-mkey'), vidBtn.getAttribute('data-mtitle') || '');
+        return;
+      }
+      const vidClr = e.target.closest('.media-vid-clear');
+      if (vidClr) {
+        const key = vidClr.getAttribute('data-mkey');
+        if (!confirm('确定清除该项的 B 站视频链接吗？')) return;
+        persistVideoUrl(key, '');
+      }
+    });
+
+    ['btn-close-admin-media', 'btn-close-admin-media-ok'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        document.getElementById('admin-media-modal').classList.remove('open');
+      });
+    });
+    document.getElementById('admin-media-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'admin-media-modal') e.target.classList.remove('open');
+    });
+    document.getElementById('btn-admin-media-replace').addEventListener('click', () => {
+      if (!previewMediaKey) return;
+      document.getElementById('admin-media-modal').classList.remove('open');
+      triggerMediaUpload(previewMediaKey);
+    });
+
+    document.getElementById('media-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !pendingUploadKey) return;
+      if (file.size > 5 * 1024 * 1024) { showToast('单张图片不能超过 5MB', true); return; }
+      const key = pendingUploadKey;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = await API.uploadMedia(key, {
+            title: key,
+            caption: '',
+            mimeType: file.type,
+            dataBase64: String(reader.result || ''),
+            serviceType: activeServiceId
+          });
+          mediaCache = Array.isArray(data.media) ? data.media : [];
+          renderMedia();
+          showToast('实拍图已上传并生效！');
+        } catch (err) { handleApiError(err, '上传失败'); }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ==================== Tab 4: 价格管理（动态目录同步 + L2/L3 + 标号） ====================
+    function notifyPriceSyncToTabs() {
+      try { localStorage.setItem(PRICE_SYNC_PING_KEY, String(Date.now())); } catch { /* ignore */ }
+    }
+
+    function syncPriceDraftWithCatalog() {
+      const merged = V2.buildMergedPriceMap(catalog, livePrices);
+      Object.keys(merged).forEach((k) => {
+        if (!Number.isFinite(Number(livePrices[k]))) livePrices[k] = merged[k];
+        if (!Number.isFinite(Number(draftPrices[k]))) draftPrices[k] = livePrices[k];
+        if (livePrices[k] > 0 && !lastNonZeroPrices[k]) lastNonZeroPrices[k] = livePrices[k];
+      });
+    }
+
+    async function loadPrices({ keepDraft = false } = {}) {
+      if (!authed) return;
+      try {
+        const data = await API.adminGetPrices();
+        if (data && data.prices) {
+          if (data.defaultPrices && typeof data.defaultPrices === 'object') {
+            serverDefaultPrices = { ...data.defaultPrices };
+          }
+          const clean = CALC.setActivePrices(data.prices);
+          livePrices = { ...V2.buildMergedPriceMap(catalog, clean) };
+          if (!keepDraft) draftPrices = { ...livePrices };
+          Object.keys(livePrices).forEach((k) => {
+            if (livePrices[k] > 0) lastNonZeroPrices[k] = livePrices[k];
+          });
+          renderPriceManager();
+        }
+      } catch (err) { handleApiError(err, '价目表加载失败'); }
+    }
+
+    function getActiveBaseKey() {
+      const svc = getActiveService();
+      return (svc && svc.basePriceKey) || 'base';
+    }
+
+    function getActivePriceEntries() {
+      const svc = getActiveService();
+      return svc ? V2.collectPriceEntries(svc) : [];
+    }
+
+    function getChangedPriceItems() {
+      const svc = getActiveService();
+      if (!svc) return [];
+      const baseKey = getActiveBaseKey();
+      const changes = [];
+      if (draftPrices[baseKey] !== livePrices[baseKey]) {
+        changes.push({
+          key: baseKey,
+          name: svc.basePackageName || '基础套餐',
+          group: '基础套餐',
+          unit: '一口价',
+          oldVal: livePrices[baseKey],
+          newVal: draftPrices[baseKey],
+          delta: draftPrices[baseKey] - livePrices[baseKey],
+          extreme: isExtremeChange(baseKey, livePrices[baseKey], draftPrices[baseKey], true)
+        });
+      }
+      getActivePriceEntries().forEach((e) => {
+        if (draftPrices[e.key] !== livePrices[e.key]) {
+          changes.push({
+            key: e.key,
+            name: e.name,
+            group: e.secTitle,
+            unit: e.unit,
+            oldVal: livePrices[e.key],
+            newVal: draftPrices[e.key],
+            delta: draftPrices[e.key] - livePrices[e.key],
+            extreme: isExtremeChange(e.key, livePrices[e.key], draftPrices[e.key], false)
+          });
+        }
+      });
+      return changes;
+    }
+
+    function isExtremeChange(key, oldVal, newVal, isBase) {
+      if (isBase) {
+        if (newVal > 0 && (newVal < 200 || newVal > 2500)) return true;
+        return oldVal > 0 && Math.abs(newVal - oldVal) / oldVal > 0.5;
+      }
+      if (newVal === 0) return false;
+      if (newVal > 1000) return true;
+      return oldVal > 0 && Math.abs(newVal - oldVal) / oldVal > 0.5;
+    }
+
+    function clampPriceInt(raw, min = 0) {
+      const n = Math.round(Number(raw));
+      if (!Number.isFinite(n)) return min;
+      return Math.max(min, Math.min(9999, n));
+    }
+
+    function syncBaseCard() {
+      const svc = getActiveService();
+      if (!svc) return;
+      const baseKey = getActiveBaseKey();
+      const cur = Number(livePrices[baseKey]) || 0;
+      const val = Number(draftPrices[baseKey]) || 0;
+      const dirty = val !== cur;
+      const delta = val - cur;
+
+      document.getElementById('price-base-title').textContent = `${svc.basePackageName || '基础套餐'} 一口价`;
+      document.getElementById('price-base-sub').textContent = svc.basePackageDesc || '';
+      document.getElementById('price-base-card').classList.toggle('is-dirty', dirty);
+      const inp = document.getElementById('inp-price-base');
+      if (document.activeElement !== inp) inp.value = String(val);
+      document.getElementById('base-current-pill').textContent = `当前生效：¥${cur}`;
+
+      const deltaPill = document.getElementById('base-delta-pill');
+      if (!dirty) {
+        deltaPill.style.display = 'none';
+      } else {
+        deltaPill.style.display = 'inline-flex';
+        deltaPill.className = `price-delta-pill ${delta > 0 ? 'up' : 'down'}`;
+        deltaPill.textContent = `拟调为 ¥${val}（${delta > 0 ? '+' : '-'}¥${Math.abs(delta)}）`;
+      }
+      const warnEl = document.getElementById('base-price-warn');
+      if (dirty && isExtremeChange(baseKey, cur, val, true)) {
+        warnEl.textContent = `⚠️ 基础套餐当前填写为 ¥${val}（波动较大，请核对是否误输）`;
+        warnEl.classList.add('show');
+      } else {
+        warnEl.classList.remove('show');
+      }
+    }
+
+    function syncPriceSaveBar() {
+      const changes = getChangedPriceItems();
+      const count = changes.length;
+      document.getElementById('price-dirty-dot').classList.toggle('show', count > 0);
+      const bar = document.getElementById('price-save-bar');
+      bar.classList.toggle('show', activeTab === 'prices' && count > 0);
+      if (count > 0) {
+        document.getElementById('price-save-count').textContent = `已修改 ${count} 项价格`;
+      }
+    }
+
+    function renderPriceManager() {
+      const svc = getActiveService();
+      if (!svc) return;
+      syncPriceDraftWithCatalog();
+      syncBaseCard();
+
+      const entries = getActivePriceEntries();
+      const freeCount = entries.filter((e) => draftPrices[e.key] === 0).length;
+      const dirtyCount = entries.filter((e) => draftPrices[e.key] !== livePrices[e.key]).length;
+      const sections = svc.sections || [];
+
+      const filterBar = document.getElementById('price-filter-bar');
+      const pills = [
+        { id: 'all', label: `全部配件 (${entries.length})` },
+        ...sections.map((s) => ({ id: s.id, label: s.shortTitle || s.title })),
+        { id: 'free', label: `限时免费 (${freeCount})`, cls: 'free-filter' },
+        { id: 'dirty', label: `仅看已改 (${dirtyCount})` }
+      ];
+      filterBar.innerHTML = pills.map((p) =>
+        `<button type="button" class="price-filter-pill ${p.cls || ''} ${priceFilter === p.id ? 'active' : ''}" data-pfilter="${esc(p.id)}">${esc(p.label)}</button>`
+      ).join('');
+
+      const grid = document.getElementById('price-groups-grid');
+      let rendered = 0;
+      const html = sections.map((sec) => {
+        if (priceFilter !== 'all' && priceFilter !== 'free' && priceFilter !== 'dirty' && priceFilter !== sec.id) return '';
+        let items = entries.filter((e) => e.secId === sec.id);
+        if (priceFilter === 'free') items = items.filter((e) => draftPrices[e.key] === 0);
+        if (priceFilter === 'dirty') items = items.filter((e) => draftPrices[e.key] !== livePrices[e.key]);
+        if (!items.length) return '';
+        rendered += 1;
+
+        const rowsHtml = items.map((m) => {
+          const cur = Number(livePrices[m.key]) || 0;
+          const val = Number(draftPrices[m.key]) || 0;
+          const dirty = val !== cur;
+          const delta = val - cur;
+          const isFree = val === 0;
+          const numBadge = m.enabled === false
+            ? mutexBadgeHtml(null, { off: true, savedNum: m.savedNum })
+            : mutexBadgeHtml(m.backendNum);
+          const statusChip = isFree
+            ? '<span class="price-delta-pill free">限时免费</span>'
+            : (dirty ? `<span class="price-delta-pill ${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '+' : '-'}¥${Math.abs(delta)}</span>` : '');
+
+          return `
+            <div class="price-item-row ${dirty ? 'is-dirty' : ''} ${isFree ? 'is-free' : ''} ${m.enabled === false ? 'is-off' : ''}">
+              <div class="price-item-info">
+                <div class="price-item-name-line">
+                  <span class="part-tag" style="font-size:10.5px;padding:1px 6px;">${esc(m.partName)}</span>
+                  ${numBadge}
+                  <span class="price-item-name">${esc(m.name)}</span>
+                  <span class="price-unit-chip">${esc(m.unit)}</span>
+                  ${statusChip}
+                </div>
+                <div class="price-item-desc">
+                  <span>${esc(m.desc)}</span>
+                  ${dirty ? `<span class="price-item-old">原 ${cur === 0 ? '免费' : `¥${cur}`}</span>` : ''}
+                </div>
+              </div>
+              <div class="price-item-controls">
+                <button type="button" class="price-free-btn ${isFree ? 'active' : ''}" data-pfree="${esc(m.key)}">${isFree ? '已免费 ✓' : '设免费'}</button>
+                <div class="price-stepper">
+                  <button type="button" class="price-step-btn" data-pstep="${esc(m.key)}" data-delta="-5">−</button>
+                  <span class="price-num-wrap">
+                    <span class="price-num-yen">¥</span>
+                    <input type="number" class="price-num-input" data-pinput="${esc(m.key)}" inputmode="numeric" min="0" max="9999" value="${val}" />
+                  </span>
+                  <button type="button" class="price-step-btn" data-pstep="${esc(m.key)}" data-delta="5">+</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <section class="price-group-card">
+            <div class="price-group-head">
+              <div class="price-group-title"><span class="price-group-bar"></span>${esc(sec.title)}</div>
+              <span class="price-group-count">${items.length} 项</span>
+            </div>
+            <div>${rowsHtml}</div>
+          </section>`;
+      }).join('');
+
+      grid.innerHTML = rendered > 0 ? html : '<div class="price-empty-filter">当前筛选条件下暂无计价配件</div>';
+      syncPriceSaveBar();
+    }
+
+    // 价格管理事件绑定
+    document.getElementById('inp-price-base').addEventListener('input', (e) => {
+      const v = e.target.value.trim();
+      if (v === '') return;
+      const baseKey = getActiveBaseKey();
+      draftPrices[baseKey] = clampPriceInt(v, baseKey === 'base' ? 1 : 0);
+      syncBaseCard();
+      syncPriceSaveBar();
+    });
+    document.querySelectorAll('[data-base-delta]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const baseKey = getActiveBaseKey();
+        const next = clampPriceInt((Number(draftPrices[baseKey]) || 0) + Number(btn.getAttribute('data-base-delta')), baseKey === 'base' ? 1 : 0);
+        draftPrices[baseKey] = next;
+        document.getElementById('inp-price-base').value = String(next);
+        syncBaseCard();
+        syncPriceSaveBar();
+      });
+    });
+    document.getElementById('price-filter-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pfilter]');
+      if (!btn) return;
+      priceFilter = btn.getAttribute('data-pfilter');
+      renderPriceManager();
+    });
+    document.getElementById('price-groups-grid').addEventListener('click', (e) => {
+      const freeBtn = e.target.closest('[data-pfree]');
+      if (freeBtn) {
+        const key = freeBtn.getAttribute('data-pfree');
+        if (draftPrices[key] === 0) draftPrices[key] = lastNonZeroPrices[key] || 10;
+        else { if (draftPrices[key] > 0) lastNonZeroPrices[key] = draftPrices[key]; draftPrices[key] = 0; }
+        renderPriceManager();
+        return;
+      }
+      const stepBtn = e.target.closest('[data-pstep]');
+      if (stepBtn) {
+        const key = stepBtn.getAttribute('data-pstep');
+        const next = clampPriceInt((Number(draftPrices[key]) || 0) + Number(stepBtn.getAttribute('data-delta')), 0);
+        if (next > 0) lastNonZeroPrices[key] = next;
+        draftPrices[key] = next;
+        renderPriceManager();
+      }
+    });
+    document.getElementById('price-groups-grid').addEventListener('change', (e) => {
+      const inp = e.target.closest('[data-pinput]');
+      if (!inp) return;
+      const key = inp.getAttribute('data-pinput');
+      const next = clampPriceInt(inp.value, 0);
+      if (next > 0) lastNonZeroPrices[key] = next;
+      draftPrices[key] = next;
+      renderPriceManager();
+    });
+
+    document.getElementById('btn-price-discard').addEventListener('click', () => {
+      draftPrices = { ...livePrices };
+      renderPriceManager();
+      showToast('已放弃本次价格改动');
+    });
+
+    function openPriceConfirmModal() {
+      const changes = getChangedPriceItems();
+      if (!changes.length) return;
+      const extremes = changes.filter((c) => c.extreme);
+      const warnEl = document.getElementById('price-modal-warn');
+      if (extremes.length) {
+        warnEl.textContent = `⚠️ 检测到 ${extremes.length} 项大幅波动（${extremes.map((e) => e.name).join('、')}），请确认无误输！`;
+        warnEl.classList.add('show');
+      } else warnEl.classList.remove('show');
+
+      document.getElementById('price-confirm-title').textContent = `确认发布这 ${changes.length} 项价格调整？`;
+      document.getElementById('price-diff-list').innerHTML = changes.map((c) => `
+        <li class="price-diff-row ${c.extreme ? 'extreme' : ''}">
+          <div><span class="price-diff-name">${esc(c.name)}</span><span class="price-diff-group">${esc(c.group)} · ${esc(c.unit)}</span></div>
+          <div class="price-diff-vals">
+            <s>${c.oldVal === 0 ? '免费' : `¥${c.oldVal}`}</s> → <b>${c.newVal === 0 ? '限时免费' : `¥${c.newVal}`}</b>
+          </div>
+        </li>`).join('');
+      document.getElementById('price-confirm-modal').classList.add('open');
+    }
+
+    document.getElementById('btn-price-publish').addEventListener('click', () => {
+      pendingPriceReset = false;
+      openPriceConfirmModal();
+    });
+    ['btn-close-price-modal', 'btn-price-confirm-cancel'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        pendingPriceReset = false;
+        document.getElementById('price-confirm-modal').classList.remove('open');
+      });
+    });
+
+    document.getElementById('btn-price-confirm-ok').addEventListener('click', (e) => {
+      const changes = getChangedPriceItems();
+      if (!changes.length) return;
+      withBusy(e.currentTarget, async () => {
+        // 1. 同步自定义目录节点默认价格
+        const svc = getActiveService();
+        if (svc) {
+          const bk = getActiveBaseKey();
+          if (draftPrices[bk] !== undefined) svc.basePrice = draftPrices[bk];
+          (svc.sections || []).forEach((s) => (s.parts || []).forEach((p) => (p.addonGroups || []).forEach((g) => (g.items || []).forEach((it) => {
+            if (it.priceKey && draftPrices[it.priceKey] !== undefined) it.defaultPrice = draftPrices[it.priceKey];
+            (it.optionGroups || []).forEach((og) => {
+              if (og.priceKey && draftPrices[og.priceKey] !== undefined) og.defaultPrice = draftPrices[og.priceKey];
+            });
+          }))));
+          V2.saveLocalCatalog(catalog);
+        }
+
+        // 2. 写入后端全量动态价目表（含基础套餐、23 项内置配件及任意新增 L4 配件）
+        try {
+          const data = pendingPriceReset
+            ? await API.adminResetPrices()
+            : await API.adminUpdatePrices(draftPrices);
+          if (data && data.prices) {
+            const clean = CALC.setActivePrices(data.prices);
+            livePrices = { ...V2.buildMergedPriceMap(catalog, clean) };
+            draftPrices = { ...livePrices };
+          } else {
+            livePrices = { ...draftPrices };
+          }
+        } catch (err) {
+          handleApiError(err, '云端价格同步失败');
+          return;
+        }
+
+        pendingPriceReset = false;
+        document.getElementById('price-confirm-modal').classList.remove('open');
+        renderPriceManager();
+        notifyPriceSyncToTabs();
+        showToast(`已发布 ${changes.length} 项价格调整，全站立即生效！`);
+      });
+    });
+
+    document.getElementById('btn-reset-prices').addEventListener('click', () => {
+      const svc = getActiveService();
+      const baseKey = getActiveBaseKey();
+      const resolveDef = (k, fallbackVal) => {
+        if (Number.isFinite(Number(serverDefaultPrices[k]))) return Number(serverDefaultPrices[k]);
+        if (Number.isFinite(Number(CALC.defaultPrices[k]))) return Number(CALC.defaultPrices[k]);
+        return Number(fallbackVal) || 0;
+      };
+      Object.keys(CALC.defaultPrices).forEach((k) => { draftPrices[k] = resolveDef(k, CALC.defaultPrices[k]); });
+      if (svc) {
+        const svcSeedBase = Number.isInteger(svc.seedPrice) ? svc.seedPrice : svc.basePrice;
+        draftPrices[baseKey] = resolveDef(baseKey, svcSeedBase);
+      }
+      getActivePriceEntries().forEach((e) => { draftPrices[e.key] = resolveDef(e.key, e.defaultPrice); });
+      if (getChangedPriceItems().length === 0) { showToast('当前已经是默认参考价'); return; }
+      pendingPriceReset = true;
+      renderPriceManager();
+      openPriceConfirmModal();
+    });
+
+    // ==================== Tab 5: 实时库存表（含 + 新增物料编码） ====================
+    async function loadInventory() {
+      if (!authed) return;
+      try {
+        const data = await API.getInventory();
+        inventoryCache = Array.isArray(data.inventory) ? data.inventory : [];
+        renderInventory();
+        if (!isDetailDirty()) renderOrderDetail();
+      } catch (err) { handleApiError(err, '库存加载失败'); }
+    }
+
+    function renderInventory() {
+      const list = getAllInventory();
+      document.getElementById('inv-tbody').innerHTML = list.map((item) => `
+        <tr class="${item.stock <= 2 ? 'shortage-row' : ''}">
+          <td><code>${esc(item.code)}</code>${item.isCustom ? ' <span class="svc-mini-tag">新增</span>' : ''}</td>
+          <td>${esc(item.name)}</td>
+          <td>${esc(item.unit)}</td>
+          <td><input type="number" class="text-input compact inv-input" data-code="${esc(item.code)}" data-custom="${item.isCustom ? '1' : '0'}" value="${item.stock}" step="1" style="width:92px;" /></td>
+          <td>${item.stock <= 0 ? '<span class="badge-short">缺货</span>' : (item.stock <= 2 ? '<span class="badge-short">低库存预警</span>' : '<span class="badge-ok">充足</span>')}</td>
+        </tr>`).join('');
+
+      document.querySelectorAll('.inv-input').forEach((inp) => {
+        inp.addEventListener('change', async (e) => {
+          const el = e.target;
+          const code = el.getAttribute('data-code');
+          const parsed = Math.round(Number(el.value));
+          if (!Number.isFinite(parsed)) { renderInventory(); showToast('请输入整数库存', true); return; }
+          el.disabled = true;
+          try {
+            const data = await API.updateInventory(code, parsed);
+            const cur = inventoryCache.find((i) => i.code === code);
+            if (cur) Object.assign(cur, data.item);
+            renderInventory();
+            showToast(`${data.item.name} 库存已更新为 ${data.item.stock}`);
+          } catch (err) {
+            renderInventory();
+            handleApiError(err, '库存更新失败');
+          }
+        });
+      });
+    }
+
+    document.getElementById('btn-add-inv').addEventListener('click', () => {
+      openNodeEditor({
+        title: '新增独立配件物料编码',
+        fieldsHtml: `
+          <div class="form-row-2">
+            <div><label class="field-label">物料编码（大写字母/数字/下划线）*</label><input id="ne-code" class="text-input" placeholder="如：CASE_METAL" autocapitalize="characters" /></div>
+            <div><label class="field-label">单位</label><input id="ne-unit" class="text-input" value="套" /></div>
+          </div>
+          <div class="form-row-2">
+            <div><label class="field-label">物料名称 *</label><input id="ne-name" class="text-input" placeholder="如：金属磨砂定制壳" /></div>
+            <div><label class="field-label">初始库存</label><input id="ne-stock" type="number" class="text-input" value="5" /></div>
+          </div>`,
+        onSave: () => {
+          const code = document.getElementById('ne-code').value.trim().toUpperCase();
+          const name = document.getElementById('ne-name').value.trim();
+          if (!/^[A-Z0-9_]{2,24}$/.test(code)) { showToast('物料编码需为 2~24 位大写字母、数字或下划线', true); return false; }
+          if (!name) { showToast('请输入物料名称', true); return false; }
+          if (getAllInventory().some((x) => x.code === code)) { showToast('该物料编码已存在', true); return false; }
+          const item = {
+            code,
+            name,
+            unit: document.getElementById('ne-unit').value.trim() || '套',
+            stock: Math.round(Number(document.getElementById('ne-stock').value) || 0)
+          };
+          API.createInventoryItem(item)
+            .then((data) => {
+              inventoryCache = Array.isArray(data.inventory) ? data.inventory : [...inventoryCache, data.item || item];
+              markPreviewMode(false);
+              renderInventory();
+              showToast(`已新增物料 ${code}，现可在「选配分级管理」中关联绑定`);
+            })
+            .catch((err) => handleApiError(err, '新增物料失败'));
+          return true;
+        }
+      });
+    });
+
+    document.getElementById('btn-reset-inv').addEventListener('click', (e) => {
+      if (!confirm('确定将标准物料恢复为默认演示库存吗？')) return;
+      withBusy(e.currentTarget, async () => {
+        try {
+          const data = await API.resetInventory();
+          inventoryCache = Array.isArray(data.inventory) ? data.inventory : [];
+          renderInventory();
+          showToast('已恢复默认演示库存');
+        } catch (err) { handleApiError(err, '恢复失败'); }
+      });
+    });
+
+    // ==================== 搜索筛选与跨页同步 ====================
+    document.getElementById('search-order').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => loadOrders(), 240);
+    });
+    document.getElementById('filter-status').addEventListener('change', () => loadOrders());
+    document.getElementById('filter-service').addEventListener('change', () => loadOrders());
+
+    window.addEventListener('storage', (e) => {
+      if (!authed) return;
+      if (e.key === V2.STORAGE_KEYS.PREVIEW_ORDERS) loadOrders({ keepDetail: true });
+    });
+
+    let stampBusy = false;
+    setInterval(async () => {
+      if (!authed || document.hidden || stampBusy) return;
+      stampBusy = true;
+      try {
+        const { stamp } = await API.ordersStamp();
+        if (stamp && stamp !== lastStamp) await loadOrders({ keepDetail: true });
+      } catch (err) {
+        if (err && err.status === 401) handleApiError(err);
+      } finally { stampBusy = false; }
+    }, 8000);
+
+    checkAuth();
+  </script>
+</body>
+</html>

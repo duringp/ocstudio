@@ -1,0 +1,19 @@
+{
+  "name": "jinghai-studio-order",
+  "version": "2.1.0",
+  "private": true,
+  "description": "海洋手柄工坊 · 定制手柄在线选配与出单系统（零第三方依赖）",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "PORT=8090 HOST=127.0.0.1 node --watch server.js",
+    "selftest": "node scripts/selftest.js",
+    "robustness": "node scripts/robustness.js",
+    "backup": "node scripts/backup.js",
+    "test": "node scripts/test-all.js"
+  },
+  "license": "UNLICENSED"
+}
