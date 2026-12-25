@@ -316,6 +316,93 @@ html, body {
   gap: 9px;
 }
 
+/* ==================== 选配存档条：恢复基础套餐 / 保存选配 / 恢复刚才选配 ==================== */
+.ckpt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 11px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(186, 214, 242, 0.75);
+  box-shadow: var(--ios-glass-rim);
+}
+
+.ckpt-btns {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 6px;
+}
+
+.ckpt-btn {
+  min-height: 34px;
+  padding: 6px 13px;
+  border-radius: 9999px;
+  border: 1px solid rgba(180, 206, 232, 0.9);
+  background: #ffffff;
+  color: var(--ocean-navy);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s var(--ios-bounce), background 0.18s ease, border-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+}
+
+.ckpt-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.ckpt-btn.primary {
+  border-color: transparent;
+  background: var(--ios-blue-grad);
+  color: #ffffff;
+  box-shadow: var(--ios-blue-rim), 0 3px 10px rgba(0, 122, 255, 0.22);
+}
+
+.ckpt-btn.primary.is-saved {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: rgba(5, 150, 105, 0.28);
+  box-shadow: none;
+}
+
+.ckpt-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ckpt-hint {
+  font-size: 11.5px;
+  color: var(--text-sec);
+  line-height: 1.4;
+}
+
+@media (max-width: 500px) {
+  .ckpt-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 7px;
+    gap: 6px;
+  }
+
+  .ckpt-btns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ckpt-btn {
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+
+  .ckpt-hint {
+    text-align: center;
+    font-size: 11px;
+  }
+}
+
 .qnav-btn {
   position: relative;
   overflow: hidden;

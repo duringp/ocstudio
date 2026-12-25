@@ -21,7 +21,7 @@ globalThis.JH_CONFIG = JH_CONFIG;
 globalThis.JH_CALC = JH_CALC;
 const JH_V2 = require(path.join(ROOT, 'js', 'catalog-v2.js'));
 const ADMIN_PWD = process.env.JH_ADMIN_INITIAL_PASSWORD || '*******';
-const ROUNDS = (process.env.ROUNDS || '1,2,3,4').split(',').map((s) => Number(s.trim())).filter(Boolean);
+const ROUNDS = (process.env.ROUNDS || '1,2,3,4,5').split(',').map((s) => Number(s.trim())).filter(Boolean);
 
 let passed = 0;
 let failed = 0;
@@ -1012,8 +1012,114 @@ async function round4() {
   }
 }
 
+async function round5() {
+  console.log('\n━━━━━━━━ 第 5 轮：背键去标签 / 目录版本冲突保护 / 永久删除不影响历史订单 ━━━━━━━━');
+  const srv = new Server('r5');
+  await srv.start();
+  const c = client(srv.base);
+  try {
+    await c.login();
+    const findItem = (cat, id) => {
+      for (const svc of cat.services || []) for (const sec of svc.sections || []) for (const p of sec.parts || []) {
+        for (const g of p.addonGroups || []) {
+          const idx = (g.items || []).findIndex((x) => x.id === id);
+          if (idx >= 0) return { grp: g, idx, item: g.items[idx] };
+        }
+      }
+      return null;
+    };
+
+    // 1. 背键 5 个加配项去掉「换装 / 增配」，小肩键「换飞翼两小肩」保留「换装」
+    const pub = (await c.call('GET', '/api/catalog', undefined, { auth: false })).data.catalog;
+    const backIds = ['item_back_swap_sw', 'item_back_swap_dse', 'item_back_swap_xbox', 'item_back_add_4055', 'item_back_add_sw'];
+    check('背键 5 个加配项已无「换装 / 增配」标签', backIds.every((id) => { const f = findItem(pub, id); return f && !f.item.tag; }),
+      backIds.map((id) => { const f = findItem(pub, id); return f && f.item.tag; }));
+    const feiyi = findItem(pub, 'item_ms_feiyi');
+    check('小肩键「换飞翼两小肩」保留「换装」标签', feiyi && feiyi.item.tag === '换装', feiyi && feiyi.item.tag);
+
+    // 2. 下一张含「换类 dse 磁吸」的订单，后面会删除这个配件
+    const svc0 = pub.services.find((s) => s.id === 'ps4_mod');
+    const dyn = JH_V2.createDefaultState(svc0);
+    dyn.addons.grp_back_swap = 'item_back_swap_dse';
+    const created = await c.call('POST', '/api/orders', {
+      customerName: '删除回归', serviceType: 'ps4_mod', v2State: dyn, state: JH_V2.dynamicToLegacyState(dyn, svc0)
+    });
+    check('含 dse 磁吸的订单创建成功', created.status === 201, created.data);
+    const orderId = created.data.order && created.data.order.id;
+    const quoteHasDse = (o) => Boolean(o && o.quote && (o.quote.lines || []).some((g) => (g.items || []).some((li) => li.itemId === 'item_back_swap_dse' && li.price > 0)));
+    check('订单快照里有 dse 磁吸行', quoteHasDse(created.data.order));
+    check('新订单配置单文字不再带「换装：」前缀', !JSON.stringify(created.data.order.quote).includes('换装：换类'), created.data.order.quote);
+    const bomBefore = ((await c.call('GET', '/api/admin/orders')).data.orders.find((x) => x.id === orderId) || {}).bom;
+
+    // 3. 版本冲突保护
+    let adm = (await c.call('GET', '/api/admin/catalog')).data;
+    const rev0 = adm.revision;
+    const okSave = await c.call('PUT', '/api/admin/catalog/ps4_mod', { catalog: adm.catalog, baseRevision: rev0 });
+    check('带当前 baseRevision 保存 → 200', okSave.status === 200 && okSave.data.revision && okSave.data.revision !== rev0, okSave.status);
+    const stale = await c.call('PUT', '/api/admin/catalog/ps4_mod', { catalog: adm.catalog, baseRevision: rev0 });
+    check('带过期 baseRevision 保存 → 409 CATALOG_CONFLICT', stale.status === 409 && stale.data.code === 'CATALOG_CONFLICT' && stale.data.revision === okSave.data.revision, stale.data);
+    const legacySave = await c.call('PUT', '/api/admin/catalog/ps4_mod', { catalog: okSave.data.catalog });
+    check('不带 baseRevision 的旧客户端保存仍兼容 → 200', legacySave.status === 200, legacySave.status);
+
+    // 价格发布会改目录版本：响应里必须带回最新 catalogRevision，避免后台下次保存误报冲突
+    const pr = (await c.call('GET', '/api/admin/prices')).data.prices;
+    const priceRes = await c.call('PUT', '/api/admin/prices', { prices: { ...pr, accControllerBag: (pr.accControllerBag || 15) + 1 } });
+    const afterPrice = (await c.call('GET', '/api/admin/catalog')).data;
+    check('价格发布响应返回最新 catalogRevision', priceRes.status === 200 && priceRes.data.catalogRevision === afterPrice.revision, { got: priceRes.data.catalogRevision, want: afterPrice.revision });
+
+    // 4. 先下架，再永久删除
+    adm = afterPrice;
+    let f = findItem(adm.catalog, 'item_back_swap_dse');
+    f.item.enabled = false;
+    const offRes = await c.call('PUT', '/api/admin/catalog/ps4_mod', { catalog: adm.catalog, baseRevision: adm.revision });
+    check('下架 dse 磁吸 → 200', offRes.status === 200, offRes.data);
+    adm = offRes.data;
+    f = findItem(adm.catalog, 'item_back_swap_dse');
+    f.grp.items.splice(f.idx, 1);
+    const delRes = await c.call('PUT', '/api/admin/catalog/ps4_mod', { catalog: adm.catalog, baseRevision: adm.revision });
+    check('永久删除 dse 磁吸 → 200', delRes.status === 200, delRes.data);
+    check('后台目录里已没有 dse 磁吸', !findItem(delRes.data.catalog, 'item_back_swap_dse'));
+    const pub2 = (await c.call('GET', '/api/catalog', undefined, { auth: false })).data.catalog;
+    check('客户目录里已没有 dse 磁吸', !findItem(pub2, 'item_back_swap_dse'));
+
+    // 重启后不会被种子或迁移「复活」
+    await srv.kill();
+    await srv.start();
+    const pub3 = (await c.call('GET', '/api/catalog', undefined, { auth: false })).data.catalog;
+    check('重启后删除依然生效（不被种子 / 迁移复活）', !findItem(pub3, 'item_back_swap_dse'));
+    const pub3Back = backIds.filter((id) => id !== 'item_back_swap_dse').every((id) => { const x = findItem(pub3, id); return x && !x.item.tag; });
+    check('重启后去标签迁移不重复执行、标签仍为空', pub3Back);
+
+    // 5. 历史订单不受影响
+    const orders = (await c.call('GET', '/api/admin/orders')).data.orders;
+    const o = orders.find((x) => x.id === orderId);
+    check('删除后历史订单报价快照仍保留 dse 磁吸与原价', quoteHasDse(o) && o.totalPrice === created.data.order.totalPrice, o && o.quote);
+    check('删除后历史订单 BOM 快照不变', o && Array.isArray(bomBefore) && JSON.stringify(o.bom) === JSON.stringify(bomBefore), o && o.bom);
+
+    // 6. 待确认订单如果仍带着已删除配件提交修改，服务端拒绝（客户端会先自动剔除）
+    const editBad = await c.call('PUT', `/api/orders/${orderId}`, {
+      token: created.data.access.token, expectVersion: 1, customerName: '删除回归', v2State: dyn, state: JH_V2.dynamicToLegacyState(dyn, svc0)
+    });
+    check('提交含已删除配件的修改 → 4xx 被拒绝', editBad.status >= 400 && editBad.status < 500, editBad.status);
+    const clean = V2Reconcile(pub3, dyn);
+    const editOk = await c.call('PUT', `/api/orders/${orderId}`, {
+      token: created.data.access.token, expectVersion: 1, customerName: '删除回归', v2State: clean.state, state: JH_V2.dynamicToLegacyState(clean.state, pub3.services.find((s) => s.id === 'ps4_mod'))
+    });
+    check('自动剔除已删除配件后修改成功', editOk.status === 200 && clean.pruned.length >= 1, { status: editOk.status, data: editOk.data, pruned: clean.pruned });
+  } finally {
+    await srv.kill();
+    if (srv.stderr.trim()) console.log(`  [server stderr]\n${srv.stderr.slice(0, 1500)}`);
+    srv.cleanup();
+  }
+}
+
+function V2Reconcile(pubCatalog, dynState) {
+  const svc = pubCatalog.services.find((s) => s.id === 'ps4_mod');
+  return JH_V2.reconcileStateWithService(JH_V2.hydrateCatalogMutexGroups(JSON.parse(JSON.stringify(pubCatalog)), {}).services.find((s) => s.id === svc.id), dynState);
+}
+
 (async () => {
-  const map = { 1: round1, 2: round2, 3: round3, 4: round4 };
+  const map = { 1: round1, 2: round2, 3: round3, 4: round4, 5: round5 };
   for (const r of ROUNDS) if (map[r]) await map[r]();
   console.log(`\n══════ 汇总：${passed} 通过，${failed} 失败 ══════`);
   if (failures.length) console.log(failures.map((f) => ` - ${f}`).join('\n'));

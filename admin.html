@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>海洋手柄工坊 · 出单与分级管理后台</title>
-  <link rel="stylesheet" href="./css/style.css?v=20261220-v2m" />
+  <link rel="stylesheet" href="./css/style.css?v=20261222-v3" />
   <style>
     .admin-wrap {
       position: relative;
@@ -688,6 +688,12 @@
     .tbtn.add { background: #eff6ff; border-color: #bfdbfe; color: var(--ocean-primary); }
     .tbtn.danger { color: #dc2626; border-color: #fecaca; background: #fff5f5; }
     .tbtn.restore { color: #059669; border-color: #a7f3d0; background: #ecfdf5; }
+    .tbtn.purge { color: #ffffff; border-color: #dc2626; background: #ef4444; }
+    .tbtn.purge:hover { color: #ffffff; border-color: #b91c1c; background: #dc2626; }
+    .tree-opt-chip-btn.purge { color: #dc2626; font-size: 11px; }
+    .purge-warn { padding: 10px 12px; border-radius: 10px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; line-height: 1.6; }
+    .purge-list { margin: 6px 0 0 18px; font-size: 12.5px; color: var(--text-sec); line-height: 1.6; }
+    #btn-node-save.is-danger { background: linear-gradient(180deg, #ff5a52 0%, #ff3b30 60%, #e0281e 100%); box-shadow: 0 6px 18px rgba(255, 59, 48, 0.28); }
 
     .tree-parts-wrap {
       padding: 14px;
@@ -1533,8 +1539,8 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./js/catalog.js?v=20261220-v2m"></script>
-  <script src="./js/catalog-v2.js?v=20261220-v2m"></script>
+  <script src="./js/catalog.js?v=20261222-v3"></script>
+  <script src="./js/catalog-v2.js?v=20261222-v3"></script>
   <script>
     'use strict';
 
@@ -1548,6 +1554,7 @@
     let catalog = V2.loadLocalCatalog();
     let activeServiceId = 'ps4_mod';
     let catalogFilter = 'all';
+    let serverCatalogRevision = '';
     let v2BackendPreviewMode = false;
 
     let selectedOrderId = null;
@@ -1700,7 +1707,9 @@
       try {
         const data = await API.adminGetCatalog();
         if (data && data.catalog && Array.isArray(data.catalog.services)) {
-          catalog = V2.hydrateCatalogMutexGroups(data.catalog);
+          // 服务器目录是唯一准绳：不再叠加本机缓存的互斥序号，避免旧设备数据覆盖最新目录
+          catalog = V2.hydrateCatalogMutexGroups(data.catalog, {});
+          serverCatalogRevision = data.revision || data.catalog.revision || '';
           markPreviewMode(false);
         }
       } catch (err) {
@@ -1717,15 +1726,17 @@
     }
 
     async function persistCatalog(toastMsg = '目录已保存并实时同步前台') {
+      let saveFailed = false;
       const svc = getActiveService();
       V2.syncCatalogDerivedModes(catalog);
       V2.saveLocalMutexOverlay(catalog);
       catalog = V2.saveLocalCatalog(catalog);
       try {
         if (svc) {
-          const data = await API.adminSaveServiceCatalog(svc.id, { catalog });
+          const data = await API.adminSaveServiceCatalog(svc.id, { catalog, baseRevision: serverCatalogRevision || undefined });
           if (data && data.catalog && Array.isArray(data.catalog.services)) {
-            catalog = V2.hydrateCatalogMutexGroups(data.catalog);
+            catalog = V2.hydrateCatalogMutexGroups(data.catalog, {});
+            serverCatalogRevision = data.revision || data.catalog.revision || serverCatalogRevision;
             V2.saveLocalCatalog(catalog);
           }
           if (data && data.prices && data.prices.prices) {
@@ -1735,10 +1746,20 @@
         }
         markPreviewMode(false);
       } catch (err) {
+        if (err && err.status === 409 && err.code === 'CATALOG_CONFLICT') {
+          await loadCatalog();
+          syncPriceDraftWithCatalog();
+          if (activeTab === 'catalog') renderCatalogTree();
+          if (activeTab === 'media') renderMedia();
+          if (activeTab === 'prices') renderPriceManager();
+          showToast('目录刚在其他设备或页面更新过，已刷新为最新版本，请重新操作一次', true);
+          return false;
+        }
         if (err && (err.status === 404 || err.status === 0)) {
           markPreviewMode(true);
         } else {
           handleApiError(err, '目录同步失败');
+          saveFailed = true;
         }
       }
       syncPriceDraftWithCatalog();
@@ -1747,7 +1768,8 @@
       if (activeTab === 'catalog') renderCatalogTree();
       if (activeTab === 'media') renderMedia();
       if (activeTab === 'prices') renderPriceManager();
-      if (toastMsg) showToast(toastMsg);
+      if (toastMsg && !saveFailed) showToast(toastMsg);
+      return !saveFailed;
     }
 
     // ==================== 登录 / 退出 / 改密 ====================
@@ -1974,11 +1996,14 @@
     });
 
     // ==================== 通用节点编辑弹窗 ====================
-    function openNodeEditor({ title, fieldsHtml, onSave }) {
+    function openNodeEditor({ title, fieldsHtml, onSave, saveText = '保存', danger = false }) {
       document.getElementById('node-editor-title').textContent = title;
       const bodyEl = document.getElementById('node-editor-body');
       bodyEl.innerHTML = fieldsHtml;
       currentEditorSaveFn = onSave;
+      const saveBtn = document.getElementById('btn-node-save');
+      saveBtn.textContent = saveText;
+      saveBtn.classList.toggle('is-danger', Boolean(danger));
       document.getElementById('node-editor-modal').classList.add('open');
       bodyEl.scrollTop = 0;
     }
@@ -1986,6 +2011,97 @@
     function closeNodeEditor() {
       document.getElementById('node-editor-modal').classList.remove('open');
       currentEditorSaveFn = null;
+      const saveBtn = document.getElementById('btn-node-save');
+      saveBtn.textContent = '保存';
+      saveBtn.classList.remove('is-danger');
+    }
+
+    // ==================== 永久删除已下架节点（不可撤销；历史订单按下单快照显示，不受影响） ====================
+    function collectNodeStats(node) {
+      const mediaKeys = new Set();
+      let descendants = -1;
+      const walk = (n) => {
+        if (!n || typeof n !== 'object') return;
+        descendants += 1;
+        if (typeof n.mediaKey === 'string' && n.mediaKey) mediaKeys.add(n.mediaKey);
+        if (n.standard && n.standard.item) walk(n.standard.item);
+        ['parts', 'addonGroups', 'items', 'optionGroups', 'options'].forEach((k) => {
+          if (Array.isArray(n[k])) n[k].forEach(walk);
+        });
+      };
+      walk(node);
+      return { mediaKeys, descendants: Math.max(0, descendants) };
+    }
+
+    function collectCatalogMediaKeys(cat) {
+      const keys = new Set();
+      const walk = (n) => {
+        if (!n || typeof n !== 'object') return;
+        if (typeof n.mediaKey === 'string' && n.mediaKey) keys.add(n.mediaKey);
+        if (n.standard && n.standard.item) walk(n.standard.item);
+        ['services', 'sections', 'parts', 'addonGroups', 'items', 'optionGroups', 'options'].forEach((k) => {
+          if (Array.isArray(n[k])) n[k].forEach(walk);
+        });
+      };
+      walk(cat);
+      return keys;
+    }
+
+    async function purgeCatalogNode({ parentArr, node, label, levelName }) {
+      if (node.enabled !== false) {
+        showToast('请先下架，再永久删除', true);
+        return;
+      }
+      const { mediaKeys, descendants } = collectNodeStats(node);
+      // 只统计确实已上传图片或视频、且删除后不再被其他节点引用的实拍素材
+      let mediaList = [];
+      try {
+        const data = await API.listMedia();
+        mediaList = Array.isArray(data.media) ? data.media : [];
+      } catch { mediaList = mediaCache || []; }
+      const withMedia = mediaList.filter((m) => mediaKeys.has(m.key) && (m.hasImage || m.hasVideo));
+      const mediaHtml = withMedia.length
+        ? `<label class="check-row" style="margin-top:4px;"><input type="checkbox" id="purge-media" /> 同时删除它的实拍图与视频（${withMedia.length} 个素材）</label>
+           <div style="font-size:11.5px;color:var(--text-sec);margin-top:-4px;">不勾选则素材保留在数据库里，以后新建同名素材位时可继续使用。</div>`
+        : '';
+      openNodeEditor({
+        title: `永久删除${levelName}「${label}」？`,
+        saveText: '永久删除',
+        danger: true,
+        fieldsHtml: `
+          <div class="purge-warn">
+            删除后后台和客户页都不再显示，<b>无法撤销</b>。
+            <ul class="purge-list">
+              ${descendants ? `<li>会一并删除它下面的 <b>${descendants}</b> 个下级项目</li>` : ''}
+              <li>历史订单不受影响：仍按下单时的快照显示名称与价格</li>
+              <li>还在「待确认」的订单里如果选了它，客户下次修改时会自动去掉</li>
+            </ul>
+          </div>
+          ${mediaHtml}`,
+        onSave: () => {
+          const alsoMedia = Boolean(withMedia.length && document.getElementById('purge-media') && document.getElementById('purge-media').checked);
+          const idx = parentArr.indexOf(node);
+          if (idx < 0) return true;
+          parentArr.splice(idx, 1);
+          (async () => {
+            const ok = await persistCatalog(`已永久删除${levelName}「${label}」`);
+            if (!ok || !alsoMedia) return;
+            const stillUsed = collectCatalogMediaKeys(catalog);
+            const targets = withMedia.filter((m) => !stillUsed.has(m.key));
+            for (const m of targets) {
+              try { if (m.hasVideo) await API.saveMediaVideo(m.key, { videoUrl: '' }); } catch { /* ignore */ }
+              try { if (m.hasImage) await API.deleteMedia(m.key); } catch { /* ignore */ }
+            }
+            try {
+              const data = await API.listMedia();
+              mediaCache = Array.isArray(data.media) ? data.media : mediaCache;
+            } catch { /* ignore */ }
+            if (activeTab === 'media') renderMedia();
+            showToast(`已永久删除${levelName}「${label}」及 ${targets.length} 个实拍素材`);
+          })();
+          return true;
+        }
+      });
     }
 
     ['btn-close-node-editor', 'btn-node-cancel'].forEach((id) => {
@@ -2210,6 +2326,42 @@
 
       // 后台专属带互斥序号配置明细（严禁展示于 C 端和对客复制文本）
       const numberedSummary = V2.buildAdminNumberedSummary(svc, order.v2State || order.state, (order.quote && order.quote.prices) || CALC.prices);
+      // 以下单时的不可变报价快照兜底：配件后来被下架 / 永久删除时，历史订单仍完整显示这一项
+      if (order.quote && Array.isArray(order.quote.lines)) {
+        // 新版快照带 partId：被删除的「替换类」加配会让实时目录误以为标配仍生效，按快照把这类标配行去掉
+        const snapLines = [];
+        order.quote.lines.forEach((g) => (g.items || []).forEach((li) => snapLines.push(li)));
+        if (snapLines.some((li) => li.partId)) {
+          for (let i = numberedSummary.length - 1; i >= 0; i -= 1) {
+            const r = numberedSummary[i];
+            if (r.kind !== '标配' || !r.partId) continue;
+            const backed = snapLines.some((li) => li.partId === r.partId && String(li.text || '').includes(String(r.itemName || '')));
+            if (!backed) numberedSummary.splice(i, 1);
+          }
+        }
+        const shownItemIds = new Set(numberedSummary.map((r) => r.itemId).filter(Boolean));
+        const shownNames = numberedSummary.map((r) => String(r.itemName || '')).filter(Boolean);
+        order.quote.lines.forEach((grp) => (grp.items || []).forEach((li) => {
+          // 新订单快照带 itemId 精确比对；v2 老快照只有文字，按「快照文字里是否包含现有配件名」比对；
+          // v1 历史快照（无 secId）文字体系不同，不参与比对，避免误报
+          if (!li.itemId && !grp.secId) return;
+          const missing = li.itemId
+            ? !shownItemIds.has(li.itemId)
+            : !shownNames.some((n) => String(li.text || '').includes(n));
+          if (!missing) return;
+          const isAddon = li.price > 0 || li.isSelf || li.isFreeAddon;
+          numberedSummary.push({
+            partName: li.part || '',
+            kind: li.isSelf ? '自购' : (isAddon ? '加配' : '标配'),
+            itemNum: null,
+            itemName: li.text || '',
+            optBadges: [{ num: null, text: '（目录中已下架或删除 · 按下单快照显示）' }],
+            price: Number(li.price) || 0,
+            isSelf: Boolean(li.isSelf),
+            fromSnapshot: true
+          });
+        }));
+      }
       const numberedHtml = numberedSummary.map((r) => {
         const isAddon = r.kind !== '标配';
         const itemNumBadge = r.itemNum ? mutexBadgeHtml(r.itemNum) : '';
@@ -2576,7 +2728,7 @@
           <span class="tree-opt-chip ${oOff ? 'is-off' : ''}">
             ${badge}${dot}<span>${esc(o.label)}${multTxt}</span>
             <button type="button" class="tree-opt-chip-btn" title="编辑/改名/改互斥序号" data-act="edit-opt" data-path="${esc(ctxPath)}|${esc(og.id)}|${esc(o.id)}">✎</button>
-            <button type="button" class="tree-opt-chip-btn ${oOff ? '' : 'del'}" title="${oOff ? '重新上架' : '软下架'}" data-act="toggle-opt" data-path="${esc(ctxPath)}|${esc(og.id)}|${esc(o.id)}">${oOff ? '↺' : '−'}</button>
+            <button type="button" class="tree-opt-chip-btn ${oOff ? '' : 'del'}" title="${oOff ? '重新上架' : '软下架'}" data-act="toggle-opt" data-path="${esc(ctxPath)}|${esc(og.id)}|${esc(o.id)}">${oOff ? '↺' : '−'}</button>${oOff ? `<button type="button" class="tree-opt-chip-btn del purge" title="永久删除" data-act="purge-opt" data-path="${esc(ctxPath)}|${esc(og.id)}|${esc(o.id)}">✕</button>` : ''}
           </span>`;
       }).join('');
 
@@ -2604,7 +2756,7 @@
             <div class="tree-mini-actions">
               <button type="button" class="tbtn add" data-act="add-opt" data-path="${esc(ctxPath)}|${esc(og.id)}">+ 加选项</button>
               <button type="button" class="tbtn" data-act="edit-og" data-path="${esc(ctxPath)}|${esc(og.id)}">编辑组</button>
-              <button type="button" class="tbtn ${isOff ? 'restore' : 'danger'}" data-act="toggle-og" data-path="${esc(ctxPath)}|${esc(og.id)}">${isOff ? '重新上架' : '− 下架'}</button>
+              <button type="button" class="tbtn ${isOff ? 'restore' : 'danger'}" data-act="toggle-og" data-path="${esc(ctxPath)}|${esc(og.id)}">${isOff ? '重新上架' : '− 下架'}</button>${isOff ? `<button type="button" class="tbtn purge" data-act="purge-og" data-path="${esc(ctxPath)}|${esc(og.id)}">永久删除</button>` : ''}
             </div>
           </div>
           <div class="tree-opt-list">${chipsHtml || '<span style="font-size:11px;color:var(--text-muted);">暂无选项</span>'}</div>
@@ -2715,7 +2867,7 @@
                         <button type="button" class="tbtn" data-act="move-l4" data-dir="1" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${iIdx}">↓</button>
                         <button type="button" class="tbtn add" data-act="add-og" data-path="addon|${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${esc(it.id)}">+ 选项组</button>
                         <button type="button" class="tbtn" data-act="edit-l4" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${esc(it.id)}">编辑</button>
-                        <button type="button" class="tbtn ${itOff ? 'restore' : 'danger'}" data-act="toggle-l4" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${esc(it.id)}">${itOff ? '重新上架' : '− 下架'}</button>
+                        <button type="button" class="tbtn ${itOff ? 'restore' : 'danger'}" data-act="toggle-l4" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${esc(it.id)}">${itOff ? '重新上架' : '− 下架'}</button>${itOff ? `<button type="button" class="tbtn purge" data-act="purge-l4" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}|${esc(it.id)}">永久删除</button>` : ''}
                       </div>
                     </div>
                     <div class="tree-l4-mg-bar">
@@ -2737,7 +2889,7 @@
                     <div class="tree-mini-actions">
                       <button type="button" class="tbtn add" data-act="add-l4" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}">+ 新增配件 (L4)</button>
                       <button type="button" class="tbtn" data-act="edit-agrp" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}">编辑区</button>
-                      <button type="button" class="tbtn ${gOff ? 'restore' : 'danger'}" data-act="toggle-agrp" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}">${gOff ? '重新上架' : '− 下架区'}</button>
+                      <button type="button" class="tbtn ${gOff ? 'restore' : 'danger'}" data-act="toggle-agrp" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}">${gOff ? '重新上架' : '− 下架区'}</button>${gOff ? `<button type="button" class="tbtn purge" data-act="purge-agrp" data-path="${esc(sec.id)}|${esc(part.id)}|${esc(grp.id)}">永久删除</button>` : ''}
                     </div>
                   </div>
                   ${itemsHtml || '<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:6px;">暂无加配项</div>'}
@@ -2759,7 +2911,7 @@
                   <button type="button" class="tbtn" data-act="move-l3" data-dir="1" data-path="${esc(sec.id)}|${pIdx}">↓</button>
                   <button type="button" class="tbtn add" data-act="add-agrp" data-path="${esc(sec.id)}|${esc(part.id)}">+ 新增加配区</button>
                   <button type="button" class="tbtn" data-act="edit-l3" data-path="${esc(sec.id)}|${esc(part.id)}">编辑 L3</button>
-                  <button type="button" class="tbtn ${pOff ? 'restore' : 'danger'}" data-act="toggle-l3" data-path="${esc(sec.id)}|${esc(part.id)}">${pOff ? '重新上架' : '− 下架'}</button>
+                  <button type="button" class="tbtn ${pOff ? 'restore' : 'danger'}" data-act="toggle-l3" data-path="${esc(sec.id)}|${esc(part.id)}">${pOff ? '重新上架' : '− 下架'}</button>${pOff ? `<button type="button" class="tbtn purge" data-act="purge-l3" data-path="${esc(sec.id)}|${esc(part.id)}">永久删除</button>` : ''}
                 </div>
               </div>
               <div class="tree-part-grid">
@@ -2804,7 +2956,7 @@
                 <button type="button" class="tbtn on-blue" data-act="move-l2" data-dir="1" data-path="${sIdx}">↓</button>
                 <button type="button" class="tbtn on-blue" data-act="add-l3" data-path="${esc(sec.id)}">+ 新增部件 (L3)</button>
                 <button type="button" class="tbtn on-blue" data-act="edit-l2" data-path="${esc(sec.id)}">编辑 L2</button>
-                <button type="button" class="tbtn on-blue" data-act="toggle-l2" data-path="${esc(sec.id)}">${sOff ? '重新上架' : '− 下架'}</button>
+                <button type="button" class="tbtn on-blue" data-act="toggle-l2" data-path="${esc(sec.id)}">${sOff ? '重新上架' : '− 下架'}</button>${sOff ? `<button type="button" class="tbtn purge on-blue-purge" data-act="purge-l2" data-path="${esc(sec.id)}">永久删除</button>` : ''}
               </div>
             </div>
             <div class="tree-parts-wrap">${partsHtml || '<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:12px;">暂无部件</div>'}</div>
@@ -2874,6 +3026,40 @@
         }
         return findL4(p[1], p[2], p[3], p[4]);
       };
+
+      if (act.startsWith('purge-')) {
+        // 只有已下架的节点才允许永久删除：先找到「父数组 + 下标」，统一走确认弹窗
+        let parentArr = null;
+        let node = null;
+        let label = '';
+        let levelName = '';
+        if (act === 'purge-l2') {
+          parentArr = svc.sections; node = findSec(path[0]); label = node && node.title; levelName = '二级大类';
+        } else if (act === 'purge-l3') {
+          const sec = findSec(path[0]);
+          parentArr = sec && sec.parts; node = findPart(path[0], path[1]); label = node && node.name; levelName = '三级部件';
+        } else if (act === 'purge-agrp') {
+          const part = findPart(path[0], path[1]);
+          parentArr = part && part.addonGroups; node = findAgrp(path[0], path[1], path[2]); label = node && node.title; levelName = '加配区';
+        } else if (act === 'purge-l4') {
+          const grp = findAgrp(path[0], path[1], path[2]);
+          parentArr = grp && grp.items; node = findL4(path[0], path[1], path[2], path[3]); label = node && node.name; levelName = '配件';
+        } else if (act === 'purge-og' || act === 'purge-opt') {
+          const isStd = path[0] === 'std';
+          const owner = resolveOgOwner(path);
+          const ogId = isStd ? path[3] : path[5];
+          const og = owner && (owner.optionGroups || []).find((g) => g.id === ogId);
+          if (act === 'purge-og') {
+            parentArr = owner && owner.optionGroups; node = og; label = og && og.name; levelName = '选项组';
+          } else {
+            const optId = isStd ? path[4] : path[6];
+            parentArr = og && og.options; node = og && (og.options || []).find((o) => o.id === optId); label = node && node.label; levelName = '选项';
+          }
+        }
+        if (!parentArr || !node) return;
+        purgeCatalogNode({ parentArr, node, label: label || node.id, levelName });
+        return;
+      }
 
       if (act === 'move-l2') {
         if (moveInArray(svc.sections, Number(path[0]), dir)) persistCatalog('已调整二级大类排序');
@@ -4099,6 +4285,7 @@
           const data = pendingPriceReset
             ? await API.adminResetPrices()
             : await API.adminUpdatePrices(draftPrices);
+          if (data && data.catalogRevision) serverCatalogRevision = data.catalogRevision;
           if (data && data.prices) {
             const clean = CALC.setActivePrices(data.prices);
             livePrices = { ...V2.buildMergedPriceMap(catalog, clean) };

@@ -1332,6 +1332,45 @@ function patchLegacyV20StickDefaults(rawCatalog) {
   }
 }
 
+/**
+ * 一次性迁移（2026-12-22）：去掉背键加配项前面的「换装 / 增配」灰色标签。
+ * 只执行一次（settings 标记），商家以后自己再加标签不会被覆盖；小肩键「换飞翼两小肩」保留。
+ */
+const BACK_KEY_TAG_ITEM_IDS = new Set([
+  'item_back_swap_sw', 'item_back_swap_dse', 'item_back_swap_xbox', 'item_back_add_4055', 'item_back_add_sw'
+]);
+function migrateStripBackKeyTags() {
+  const FLAG = 'migr_strip_back_tags_v1';
+  if (stmt.getSetting.get(FLAG)) return;
+  let changed = 0;
+  for (const svc of (activeCatalog.services || [])) {
+    for (const sec of (svc.sections || [])) {
+      for (const part of (sec.parts || [])) {
+        const isBackPart = part.id === 'part_back';
+        for (const grp of (part.addonGroups || [])) {
+          for (const it of (grp.items || [])) {
+            if (!it.tag) continue;
+            if (!BACK_KEY_TAG_ITEM_IDS.has(it.id) && !isBackPart) continue;
+            if (it.tag !== '换装' && it.tag !== '增配') continue;
+            it.tag = '';
+            it.tagStyle = '';
+            changed += 1;
+          }
+        }
+      }
+    }
+  }
+  if (changed > 0) {
+    activeCatalog.revision = makeCatalogRevision();
+    activeCatalog.updatedAt = new Date().toISOString();
+    catalogRevision = activeCatalog.revision;
+    catalogUpdatedAt = activeCatalog.updatedAt;
+    stmt.setSetting.run('catalog_config_v2', JSON.stringify(activeCatalog));
+    console.log(`[migrate] 已去掉 ${changed} 个背键加配项的「换装 / 增配」标签`);
+  }
+  stmt.setSetting.run(FLAG, new Date().toISOString());
+}
+
 function loadOrInitCatalogAndPrices() {
   // 1. 加载或初始化 catalog_config_v2（若旧 v4 库缺少 mutexGroup，启动自动无损回填并持久化）
   const catRow = stmt.getSetting.get('catalog_config_v2');
@@ -1366,6 +1405,7 @@ function loadOrInitCatalogAndPrices() {
   activeCatalog = loadedCat;
   catalogRevision = loadedCat.revision;
   catalogUpdatedAt = loadedCat.updatedAt;
+  migrateStripBackKeyTags();
 
   // 2. 加载并动态合并 active_prices（保留 v3 已调价格，自动补齐新增目录节点默认价）
   const rules = collectCatalogPriceRules(activeCatalog);
@@ -2154,6 +2194,8 @@ function buildQuoteFromV2Evaluation(ev, priceVer) {
       ...(g.secId ? { secId: g.secId } : {}),
       items: g.items.map((it) => ({
         part: it.part,
+        ...(it.partId ? { partId: it.partId } : {}),
+        ...(it.itemId ? { itemId: it.itemId } : {}),
         text: it.text,
         price: it.price,
         ...(it.isSelf ? { isSelf: true } : {}),
@@ -2793,6 +2835,11 @@ function handleAdminGetCatalog(req, res) {
 async function handleAdminSaveServiceCatalog(req, res, serviceId) {
   requireAdmin(req);
   const body = await readJsonBody(req, MAX_CATALOG_BODY_BYTES);
+  const baseRevision = typeof body.baseRevision === 'string' ? body.baseRevision.trim() : '';
+  if (baseRevision && baseRevision !== catalogRevision) {
+    // 乐观并发保护：整树保存前核对版本，防止手机 / 电脑同时编辑时后保存的静默覆盖先保存的（永久删除不可逆，必须拦截）
+    throw new HttpError(409, 'CATALOG_CONFLICT', '目录刚在其他设备或页面更新过，请刷新后重新操作', { revision: catalogRevision });
+  }
   tx(() => {
     if (body.catalog && typeof body.catalog === 'object') {
       commitCatalogUpdate(body.catalog);
@@ -3629,7 +3676,7 @@ async function handleAdminUpdatePrices(req, res) {
     audit('admin.prices.update', { revision: nextRev, changed: changedKeys });
   }
 
-  sendJson(res, 200, { ok: true, changed: changedKeys.length > 0, changedKeys, ...getPriceSnapshot({ includeDefaults: true }) });
+  sendJson(res, 200, { ok: true, changed: changedKeys.length > 0, changedKeys, catalogRevision, ...getPriceSnapshot({ includeDefaults: true }) });
 }
 
 function handleAdminResetPrices(req, res) {
@@ -3666,7 +3713,7 @@ function handleAdminResetPrices(req, res) {
     audit('admin.prices.reset', { revision: nextRev, changed: changedKeys });
   }
 
-  sendJson(res, 200, { ok: true, changed: changedKeys.length > 0, changedKeys, ...getPriceSnapshot({ includeDefaults: true }) });
+  sendJson(res, 200, { ok: true, changed: changedKeys.length > 0, changedKeys, catalogRevision, ...getPriceSnapshot({ includeDefaults: true }) });
 }
 
 // ============================================================================

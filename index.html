@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>海洋手柄工坊 · 定制手柄在线选配</title>
-  <link rel="stylesheet" href="./css/style.css?v=20261220-v2m" />
+  <link rel="stylesheet" href="./css/style.css?v=20261222-v3" />
 </head>
 <body>
   <div class="watermark-bg" id="watermarks" aria-hidden="true"></div>
@@ -37,7 +37,6 @@
         <button type="button" class="btn-ghost my-orders-btn" id="btn-my-orders">
           我的订单<span class="count-dot" id="my-orders-count" hidden>0</span>
         </button>
-        <button type="button" class="btn-ghost" id="btn-reset" hidden>重置选配</button>
       </div>
     </header>
 
@@ -101,6 +100,14 @@
               <span class="quick-nav-sub">点击任一模块直达 · 实时高亮加配部位与差价</span>
             </div>
             <span class="quick-nav-summary-pill" id="quick-nav-summary">默认基础标配</span>
+          </div>
+          <div class="ckpt-bar" id="ckpt-bar">
+            <div class="ckpt-btns" role="group" aria-label="选配存档">
+              <button type="button" class="ckpt-btn" id="btn-reset">恢复基础套餐</button>
+              <button type="button" class="ckpt-btn primary" id="btn-ckpt-save">保存选配</button>
+              <button type="button" class="ckpt-btn" id="btn-ckpt-restore" disabled>恢复刚才选配</button>
+            </div>
+            <span class="ckpt-hint" id="ckpt-hint">点「保存选配」记下当前配置，之后可一键恢复</span>
           </div>
           <div class="quick-nav-grid" id="quick-nav-grid"></div>
         </nav>
@@ -269,8 +276,8 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./js/catalog.js?v=20261220-v2m"></script>
-  <script src="./js/catalog-v2.js?v=20261220-v2m"></script>
+  <script src="./js/catalog.js?v=20261222-v3"></script>
+  <script src="./js/catalog-v2.js?v=20261222-v3"></script>
   <script>
     'use strict';
 
@@ -462,8 +469,10 @@
       }
       const changedService = activeServiceId !== svc.id;
       activeServiceId = svc.id;
+      let restoredDraft = false;
       if (changedService || !dynState || dynState.serviceType !== svc.id) {
         dynState = V2.createDefaultState(svc);
+        if (!editing) restoredDraft = tryRestoreDraft(svc);
       }
       if (pushHash) {
         const targetHash = `#/service/${encodeURIComponent(svc.id)}`;
@@ -472,6 +481,7 @@
       applyViewVisibility();
       renderConfiguratorFull();
       window.scrollTo({ top: 0, behavior: 'auto' });
+      if (restoredDraft) showToast('已恢复您上次未提交的选配');
     }
 
     function navigateToHome({ pushHash = true } = {}) {
@@ -495,7 +505,6 @@
       document.getElementById('view-configurator').hidden = !inConfig;
       document.getElementById('sticky-bar').hidden = !inConfig;
       document.getElementById('btn-back-l1').hidden = !inConfig;
-      document.getElementById('btn-reset').hidden = !inConfig;
       if (!inConfig) {
         document.getElementById('floating-nav').classList.remove('visible');
         document.getElementById('brand-mode-badge').textContent = '服务选择';
@@ -1192,6 +1201,8 @@
         `基础 ¥${ev.basePrice} + 加配 ¥${ev.addonTotal}（已选 ${ev.selectedCount} 项${extraSuffix}）`;
 
       renderEditChrome(ev);
+      renderCheckpointBar();
+      scheduleDraftSave();
       requestAnimationFrame(() => positionLens(activeSecId));
     }
 
@@ -1244,6 +1255,8 @@
       if (!inp || !dynState) return;
       const itemId = inp.getAttribute('data-item-note');
       dynState.notes[itemId] = inp.value;
+      scheduleDraftSave();
+      renderCheckpointBar();
     });
 
     function findPartById(svc, partId) {
@@ -1900,6 +1913,9 @@
       if (!data || !data.order) return;
 
       const access = data.access || {};
+      // 已成功生成配置单：清掉草稿，避免下次进入误以为是「未提交」的配置（存档点保留）
+      clearTimeout(draftTimer);
+      LS.remove(`${DRAFT_PREFIX}${svc.id}`);
       if (access.token) {
         HISTORY.upsert({ id: data.order.id, code: data.order.code, status: data.order.status, token: access.token, pin: access.pin || '' });
         myOrders.set(data.order.id, data.order);
@@ -1918,20 +1934,186 @@
       else await submitNewOrder();
     });
 
-    document.getElementById('btn-reset').addEventListener('click', () => {
+    // ==================== 选配存档点（单一存档）+ 草稿防丢 ====================
+    // 存档点：用户主动点「保存选配」时记下的配置，「恢复刚才选配」一键回到这里；只保留一个，保存即覆盖。
+    // 草稿：页面上的当前配置自动静默保存，微信 / 闲鱼切出去页面被重载后自动恢复。
+    // 两者都只存本机 localStorage（不可用时退回内存），不经过服务器。
+    const CKPT_PREFIX = 'jh_ckpt_v1:';
+    const DRAFT_PREFIX = 'jh_draft_v1:';
+    const memStore = new Map();
+    const LS = {
+      get(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) return JSON.parse(raw);
+        } catch { /* ignore */ }
+        return memStore.has(key) ? memStore.get(key) : null;
+      },
+      set(key, val) {
+        memStore.set(key, val);
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* ignore */ }
+      },
+      remove(key) {
+        memStore.delete(key);
+        try { localStorage.removeItem(key); } catch { /* ignore */ }
+      }
+    };
+
+    function ckptKey() {
+      if (editing) return `${CKPT_PREFIX}order:${editing.order.id}`;
+      return activeServiceId ? `${CKPT_PREFIX}${activeServiceId}` : '';
+    }
+
+    function draftKey() {
+      return activeServiceId ? `${DRAFT_PREFIX}${activeServiceId}` : '';
+    }
+
+    function stateSig(st) {
+      try { return JSON.stringify(st || null); } catch { return ''; }
+    }
+
+    function formatClock(ts) {
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      const today = new Date();
+      const sameDay = d.toDateString() === today.toDateString();
+      return sameDay ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function readCheckpoint() {
+      const key = ckptKey();
+      if (!key) return null;
+      const ck = LS.get(key);
+      if (!ck || !ck.state || ck.serviceId !== activeServiceId) return null;
+      return ck;
+    }
+
+    function renderCheckpointBar() {
+      const saveBtn = document.getElementById('btn-ckpt-save');
+      const restoreBtn = document.getElementById('btn-ckpt-restore');
+      const hint = document.getElementById('ckpt-hint');
+      if (!saveBtn || !restoreBtn || !hint) return;
+      const ck = readCheckpoint();
+      const same = Boolean(ck && dynState && stateSig(ck.state) === stateSig(dynState));
+      restoreBtn.disabled = !ck || same;
+      saveBtn.classList.toggle('is-saved', same);
+      saveBtn.textContent = same ? '已保存 ✓' : '保存选配';
+      if (!ck) {
+        hint.textContent = '点「保存选配」记下当前配置，之后可一键恢复';
+      } else if (same) {
+        hint.textContent = `当前配置即存档 · ${formatClock(ck.savedAt)} 保存（¥${ck.total}）`;
+      } else {
+        hint.textContent = `存档：${formatClock(ck.savedAt)} 保存的配置（¥${ck.total}）`;
+      }
+    }
+
+    let draftTimer = null;
+    function scheduleDraftSave() {
+      if (editing || !activeServiceId || !dynState) return;
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => {
+        const key = draftKey();
+        if (!key || editing || !dynState) return;
+        LS.set(key, { serviceId: activeServiceId, state: V2.deepClone(dynState), form: getForm(), savedAt: Date.now() });
+      }, 250);
+    }
+
+    /** 进入选配页时尝试恢复草稿；返回是否已恢复 */
+    function tryRestoreDraft(svc) {
+      const key = `${DRAFT_PREFIX}${svc.id}`;
+      const d = LS.get(key);
+      if (!d || d.serviceId !== svc.id || !d.state) return false;
+      const rec = V2.reconcileStateWithService(svc, d.state);
+      const def = V2.createDefaultState(svc);
+      const form = d.form || {};
+      const hasForm = Boolean((form.customerName || '').trim() || (form.contact || '').trim() || (form.remark || '').trim());
+      if (stateSig(rec.state) === stateSig(def) && !hasForm) return false;
+      dynState = rec.state;
+      setForm({ customerName: form.customerName || '', contact: form.contact || '', remark: form.remark || '' });
+      return true;
+    }
+
+    document.getElementById('btn-ckpt-save').addEventListener('click', () => {
+      const svc = getActiveService();
+      if (!svc || !dynState) return;
+      const key = ckptKey();
+      if (!key) return;
+      const prev = readCheckpoint();
+      const ev = evaluateCurrent();
+      LS.set(key, {
+        serviceId: svc.id,
+        state: V2.deepClone(dynState),
+        total: ev ? ev.totalPrice : 0,
+        savedAt: Date.now()
+      });
+      renderCheckpointBar();
+      showToast(prev ? '已保存选配（已覆盖上一个存档）' : '已保存选配，可随时点「恢复刚才选配」回到这里');
+    });
+
+    document.getElementById('btn-ckpt-restore').addEventListener('click', async () => {
+      const svc = getActiveService();
+      const ck = readCheckpoint();
+      if (!svc || !ck) return;
+      const ok = await confirmDialog({
+        title: '恢复到刚才保存的选配？',
+        html: `<p>将回到 <b>${esc(formatClock(ck.savedAt))}</b> 保存的配置（当时 ¥${esc(ck.total)}）。当前页面上未保存的改动会被替换。</p>`,
+        okText: '恢复刚才选配',
+        cancelText: '先不恢复'
+      });
+      if (!ok) return;
+      const rec = V2.reconcileStateWithService(svc, ck.state);
+      dynState = rec.state;
+      renderConfiguratorFull();
+      showToast(rec.pruned.length
+        ? '已恢复存档（其中部分配件已下架，已自动去掉，请核对）'
+        : '已恢复刚才保存的选配');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', async () => {
       const svc = getActiveService();
       if (!svc) return;
       if (editing) {
-        dynState = V2.ensureDynState(editing.order.v2State || editing.order.state, svc);
+        const original = V2.ensureDynState(editing.order.v2State || editing.order.state, svc);
+        if (stateSig(original) === stateSig(dynState) && formChanges(editing.order).length === 0) {
+          showToast('当前就是原单配置');
+          return;
+        }
+        const ok = await confirmDialog({
+          title: `恢复为 ${editing.order.code} 的原配置？`,
+          html: '<p>本次修改中调整过的配置和信息都会回到原单状态。</p>',
+          okText: '恢复原单',
+          cancelText: '继续修改'
+        });
+        if (!ok || !editing) return;
+        dynState = original;
         setForm(editing.order);
         renderConfiguratorFull();
         showToast(`已恢复为 ${editing.order.code} 的原配置`);
         return;
       }
+      const def = V2.createDefaultState(svc);
+      if (stateSig(def) === stateSig(dynState)) {
+        showToast('当前已是基础套餐标配');
+        return;
+      }
+      const ck = readCheckpoint();
+      const ok = await confirmDialog({
+        title: '恢复基础套餐配置？',
+        html: `<p>当前选择的加配会全部清空，回到 <b>${esc(svc.basePackageName || '基础套餐')}</b> 标配。</p>
+          <p class="confirm-tip">${ck ? '已保存的存档不受影响，之后仍可点「恢复刚才选配」找回。' : '如果之后还想找回现在的配置，可以先点「保存选配」。'}</p>`,
+        okText: '恢复基础套餐',
+        cancelText: '先不恢复',
+        danger: true
+      });
+      if (!ok) return;
       dynState = V2.createDefaultState(svc);
-      setForm({ customerName: '', contact: '', remark: '' });
       renderConfiguratorFull();
-      showToast('已重置为基础套餐标配');
+      showToast('已恢复为基础套餐标配');
+    });
+
+    ['input-customer-name', 'input-contact', 'input-remark'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', scheduleDraftSave);
     });
 
     // ==================== 订单详情弹窗 + 5 步进度条（含已收货） ====================
@@ -2353,7 +2535,7 @@
       document.getElementById('edit-banner').hidden = !on;
       document.getElementById('edit-strip').hidden = !on;
       document.body.classList.toggle('is-editing', on);
-      document.getElementById('btn-reset').textContent = on ? '恢复原单' : '重置选配';
+      document.getElementById('btn-reset').textContent = on ? '恢复原单' : '恢复基础套餐';
       if (!generating) document.getElementById('btn-generate').textContent = on ? '保存修改 →' : '生成配置单 →';
       if (!on) return;
       const o = editing.order;
